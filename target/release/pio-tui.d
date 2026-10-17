@@ -1,0 +1,1 @@
+/home/zuckdorsey/Programming/platformio-tui/target/release/pio-tui: /home/zuckdorsey/Programming/platformio-tui/src/app.rs /home/zuckdorsey/Programming/platformio-tui/src/event.rs /home/zuckdorsey/Programming/platformio-tui/src/main.rs /home/zuckdorsey/Programming/platformio-tui/src/pio.rs /home/zuckdorsey/Programming/platformio-tui/src/ui.rs

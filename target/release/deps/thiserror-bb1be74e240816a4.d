@@ -1,0 +1,14 @@
+/home/zuckdorsey/Programming/platformio-tui/target/release/deps/thiserror-bb1be74e240816a4.d: /home/zuckdorsey/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/lib.rs /home/zuckdorsey/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/aserror.rs /home/zuckdorsey/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/display.rs /home/zuckdorsey/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/var.rs /home/zuckdorsey/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/private.rs /home/zuckdorsey/Programming/platformio-tui/target/release/build/thiserror-9e737fe74e358bd5/out/private.rs
+
+/home/zuckdorsey/Programming/platformio-tui/target/release/deps/libthiserror-bb1be74e240816a4.rlib: /home/zuckdorsey/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/lib.rs /home/zuckdorsey/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/aserror.rs /home/zuckdorsey/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/display.rs /home/zuckdorsey/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/var.rs /home/zuckdorsey/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/private.rs /home/zuckdorsey/Programming/platformio-tui/target/release/build/thiserror-9e737fe74e358bd5/out/private.rs
+
+/home/zuckdorsey/Programming/platformio-tui/target/release/deps/libthiserror-bb1be74e240816a4.rmeta: /home/zuckdorsey/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/lib.rs /home/zuckdorsey/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/aserror.rs /home/zuckdorsey/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/display.rs /home/zuckdorsey/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/var.rs /home/zuckdorsey/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/private.rs /home/zuckdorsey/Programming/platformio-tui/target/release/build/thiserror-9e737fe74e358bd5/out/private.rs
+
+/home/zuckdorsey/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/lib.rs:
+/home/zuckdorsey/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/aserror.rs:
+/home/zuckdorsey/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/display.rs:
+/home/zuckdorsey/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/var.rs:
+/home/zuckdorsey/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21/src/private.rs:
+/home/zuckdorsey/Programming/platformio-tui/target/release/build/thiserror-9e737fe74e358bd5/out/private.rs:
+
+# env-dep:OUT_DIR=/home/zuckdorsey/Programming/platformio-tui/target/release/build/thiserror-9e737fe74e358bd5/out

@@ -1,0 +1,5 @@
+/home/zuckdorsey/Programming/platformio-tui/target/debug/build/serde-b2abab732441ffc7/build_script_build-b2abab732441ffc7.d: /home/zuckdorsey/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.229/build.rs
+
+/home/zuckdorsey/Programming/platformio-tui/target/debug/build/serde-b2abab732441ffc7/build_script_build-b2abab732441ffc7: /home/zuckdorsey/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.229/build.rs
+
+/home/zuckdorsey/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.229/build.rs:
