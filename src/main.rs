@@ -16,6 +16,16 @@ use ratatui::prelude::*;
 use app::App;
 use event::{AppEvent, EventHandler};
 
+/// Maximum number of queued output events consumed in one turn. Bounds how
+/// long a burst can delay the next redraw. Kept modest so a heavy flood still
+/// produces frequent frames rather than one long stall.
+const MAX_DRAIN_BATCH: usize = 256;
+
+/// Batch size used when a lot of output is already queued. A big backlog is
+/// cheaper to consume in one go: each batch costs one full redraw, so many
+/// small batches mean many redraws for the same data.
+const MAX_DRAIN_BATCH_LARGE: usize = 8_192;
+
 #[tokio::main]
 async fn main() -> Result<()> {
     let project_dir = std::env::args()
@@ -49,6 +59,50 @@ async fn main() -> Result<()> {
     result
 }
 
+/// Consume already-queued output events in one turn.
+///
+/// A device that emits hundreds of lines a second would otherwise cost one
+/// full redraw per line: a 400-line burst measured at ~700KB of terminal
+/// output before this existed. Batches are bounded by the backlog depth so a
+/// deep queue is consumed in one pass, while a shallow one is consumed in
+/// small steps and the UI keeps updating.
+///
+/// Returns true when a key event was handled, which needs a redraw.
+fn drain_burst(app: &mut App, events: &mut EventHandler) -> bool {
+    let limit = if events.pending() > 512 {
+        MAX_DRAIN_BATCH_LARGE
+    } else {
+        MAX_DRAIN_BATCH
+    };
+    let mut drained = 0usize;
+    let mut key_seen = false;
+
+    while drained < limit {
+        let Some(ev) = events.try_next() else { break };
+        match ev {
+            // Input never waits behind a flood of output.
+            AppEvent::Key(key) => {
+                app.handle_key(key);
+                key_seen = true;
+                break;
+            }
+            AppEvent::CommandOutput(l) => {
+                app.push_output(l);
+                drained += 1;
+            }
+            AppEvent::SerialLine(l) => {
+                app.push_serial_line(l);
+                drained += 1;
+            }
+            AppEvent::SerialPartial(p) => app.push_serial_partial(p),
+            AppEvent::CommandFinished { success } => app.command_finished(success),
+            AppEvent::SerialClosed => app.on_serial_closed(),
+            _ => {}
+        }
+    }
+    key_seen
+}
+
 async fn run(
     terminal: &mut Terminal<CrosstermBackend<io::Stdout>>,
     app: &mut App,
@@ -71,8 +125,10 @@ async fn run(
             needs_redraw = false;
         }
 
-        // Start/stop the ticker to match whether anything needs animating.
-        let busy = app.is_busy();
+        // Start/stop the ticker to match whether anything is actually
+        // animating on screen. A live monitor with no spinner does not need
+        // a periodic redraw — new output triggers its own.
+        let busy = app.needs_animation();
         match (busy, ticker.is_some()) {
             (true, false) => ticker = Some(events.busy_ticker()),
             (false, true) => ticker = None,
@@ -87,9 +143,27 @@ async fn run(
             Some(AppEvent::CommandOutput(line)) => {
                 app.push_output(line);
                 needs_redraw = true;
+                if drain_burst(app, &mut events) {
+                    needs_redraw = true;
+                }
+            }
+            Some(AppEvent::SerialPartial(text)) => {
+                app.push_serial_partial(text);
+                needs_redraw = true;
+            }
+            Some(AppEvent::SerialLine(line)) => {
+                app.push_serial_line(line);
+                needs_redraw = true;
+                if drain_burst(app, &mut events) {
+                    needs_redraw = true;
+                }
             }
             Some(AppEvent::CommandFinished { success }) => {
                 app.command_finished(success);
+                needs_redraw = true;
+            }
+            Some(AppEvent::SerialClosed) => {
+                app.on_serial_closed();
                 needs_redraw = true;
             }
             Some(AppEvent::DevicesLoaded(devs)) => {
@@ -110,8 +184,8 @@ async fn run(
             }
             Some(AppEvent::Tick) => {
                 app.on_tick();
-                // Repaint while an animation is on screen; the busy check above
-                // stops the ticker once nothing is in flight.
+                // Repaint only while an animation is on screen; the busy check
+                // above stops the ticker once nothing is in flight.
                 if busy {
                     needs_redraw = true;
                 }

@@ -65,6 +65,102 @@ fn key_badge<'a>(key: &'a str, desc: &'a str) -> Vec<Span<'a>> {
     ]
 }
 
+// ── Log rendering helpers ───────────────────────────────
+
+/// Wrap a line to `width` columns, honouring East Asian wide characters.
+/// Returns the line unchanged when it already fits or wrapping is off.
+fn wrap_text(text: &str, width: usize, wrap: bool) -> Vec<String> {
+    use unicode_width::{UnicodeWidthChar, UnicodeWidthStr};
+    if !wrap || width == 0 {
+        return vec![text.to_string()];
+    }
+    if text.width() <= width {
+        return vec![text.to_string()];
+    }
+
+    let mut out = Vec::new();
+    let mut cur = String::new();
+    let mut cur_w = 0usize;
+    for ch in text.chars() {
+        let cw = ch.width().unwrap_or(0);
+        if cur_w + cw > width && !cur.is_empty() {
+            out.push(std::mem::take(&mut cur));
+            cur_w = 0;
+        }
+        cur.push(ch);
+        cur_w += cw;
+    }
+    if !cur.is_empty() {
+        out.push(cur);
+    }
+    if out.is_empty() {
+        out.push(String::new());
+    }
+    out
+}
+
+/// Column width available to log text: panel inner width minus the gutter.
+fn log_text_width(inner_width: u16, gutter_width: usize) -> usize {
+    (inner_width as usize)
+        .saturating_sub(gutter_width + 3) // gutter + " │ "
+        .saturating_sub(1) // scrollbar column
+        .max(1)
+}
+
+/// Slice log lines for the viewport, expanding wrapped lines into the visual
+/// rows they actually occupy. Returns `(text, line_number)` pairs.
+///
+/// `follow` pins the view to the newest line; otherwise `scroll` is the first
+/// visual row to show.
+fn visible_rows(
+    lines: &[String],
+    scroll: usize,
+    follow: bool,
+    inner_height: usize,
+    width: u16,
+    wrap: bool,
+    gutter_width: usize,
+) -> Vec<(String, usize)> {
+    if inner_height == 0 {
+        return Vec::new();
+    }
+    let text_w = log_text_width(width, gutter_width);
+
+    if follow {
+        // Walk backwards from the newest line until the viewport is full.
+        // Building forwards and truncating would show the OLDEST lines once
+        // the buffer outgrows the early-exit threshold.
+        let mut rows: Vec<(String, usize)> = Vec::new();
+        for (i, l) in lines.iter().enumerate().rev() {
+            for part in wrap_text(l, text_w, wrap).into_iter().rev() {
+                rows.push((part, i + 1));
+                if rows.len() >= inner_height {
+                    break;
+                }
+            }
+            if rows.len() >= inner_height {
+                break;
+            }
+        }
+        rows.reverse();
+        return rows;
+    }
+
+    // Not following: start at the requested logical line and fill the viewport.
+    // `scroll` is a logical line index, which is what the app maintains.
+    let start = scroll.min(lines.len().saturating_sub(1));
+    let mut rows: Vec<(String, usize)> = Vec::new();
+    for (i, l) in lines.iter().enumerate().skip(start) {
+        for part in wrap_text(l, text_w, wrap) {
+            rows.push((part, i + 1));
+            if rows.len() >= inner_height {
+                return rows;
+            }
+        }
+    }
+    rows
+}
+
 // ── Main render ─────────────────────────────────────────
 
 pub fn render(frame: &mut Frame, app: &App) {
@@ -72,26 +168,42 @@ pub fn render(frame: &mut Frame, app: &App) {
     let bg = Block::default().style(Style::default().bg(Color::Rgb(30, 33, 39)));
     frame.render_widget(bg, frame.area());
 
-    let [tabs_area, content_area, status_area, keybinds_area] = Layout::vertical([
-        Constraint::Length(3),
-        Constraint::Min(1),
-        Constraint::Length(1),
-        Constraint::Length(1),
-    ])
-    .areas(frame.area());
+    // A sidebar pays for its width in the two dimensions this app actually
+    // needs: build and serial logs are line-oriented, so every column the
+    // sidebar takes comes straight out of the log. Below the threshold the
+    // five tabs fit fine on one row, so use the cheap layout there.
+    let wide = frame.area().width >= SIDEBAR_MIN_WIDTH;
+    if wide {
+        let [side_area, right_area] = Layout::horizontal([
+            Constraint::Length(SIDEBAR_WIDTH),
+            Constraint::Min(1),
+        ])
+        .areas(frame.area());
+        let [content_area, status_area, keybinds_area] = Layout::vertical([
+            Constraint::Min(1),
+            Constraint::Length(1),
+            Constraint::Length(1),
+        ])
+        .areas(right_area);
 
-    render_tabs(frame, app, tabs_area);
+        render_sidebar(frame, app, side_area);
+        render_content(frame, app, content_area);
+        render_status(frame, app, status_area);
+        render_keybinds(frame, app, keybinds_area);
+    } else {
+        let [tabs_area, content_area, status_area, keybinds_area] = Layout::vertical([
+            Constraint::Length(3),
+            Constraint::Min(1),
+            Constraint::Length(1),
+            Constraint::Length(1),
+        ])
+        .areas(frame.area());
 
-    match app.tab {
-        Tab::Project => render_project(frame, app, content_area),
-        Tab::Output => render_output(frame, app, content_area),
-        Tab::Library => render_library(frame, app, content_area),
-        Tab::Devices => render_devices(frame, app, content_area),
-        Tab::Serial => render_serial(frame, app, content_area),
+        render_tabs(frame, app, tabs_area);
+        render_content(frame, app, content_area);
+        render_status(frame, app, status_area);
+        render_keybinds(frame, app, keybinds_area);
     }
-
-    render_status(frame, app, status_area);
-    render_keybinds(frame, app, keybinds_area);
 
     // Popup overlay (rendered last, on top)
     if let Some(popup) = &app.popup {
@@ -101,28 +213,194 @@ pub fn render(frame: &mut Frame, app: &App) {
     }
 }
 
+fn render_content(frame: &mut Frame, app: &App, area: Rect) {
+    match app.tab {
+        Tab::Project => render_project(frame, app, area),
+        Tab::Output => render_output(frame, app, area),
+        Tab::Library => render_library(frame, app, area),
+        Tab::Devices => render_devices(frame, app, area),
+        Tab::Serial => render_serial(frame, app, area),
+    }
+}
+
+// ── Sidebar ─────────────────────────────────────────────
+
+/// Minimum terminal width before the sidebar is worth its columns.
+const SIDEBAR_MIN_WIDTH: u16 = 96;
+const SIDEBAR_WIDTH: u16 = 22;
+
+fn render_sidebar(frame: &mut Frame, app: &App, area: Rect) {
+    let block = Block::default()
+        .borders(Borders::ALL)
+        .border_set(border::ROUNDED)
+        .border_style(Style::default().fg(DIM))
+        .title(" pio-tui ")
+        .title_style(Style::default().fg(ACCENT).add_modifier(Modifier::BOLD))
+        .padding(Padding::horizontal(1));
+
+    let inner = block.inner(area);
+    frame.render_widget(block, area);
+
+    // Rows: 5 nav entries, blank, env header, up to 3 envs, blank, port line,
+    // status line. Anything that does not fit is dropped rather than squeezed.
+    let envs = &app.environments;
+    let max_envs = if inner.height > 11 {
+        3.min(envs.len() as u16)
+    } else {
+        0
+    };
+
+    let mut lines: Vec<Line> = Vec::new();
+
+    // Navigation
+    for (i, t) in Tab::ALL.iter().enumerate() {
+        let active = app.tab == *t;
+        let marker = if active { "▸ " } else { "  " };
+        let num = format!("{}", i + 1);
+        lines.push(Line::from(vec![
+            Span::styled(marker, Style::default().fg(if active { ACCENT } else { DIM })),
+            Span::styled(
+                num,
+                Style::default().fg(if active { ACCENT } else { DIM }),
+            ),
+            Span::styled(" ", Style::default()),
+            Span::styled(
+                t.label(),
+                Style::default()
+                    .fg(if active { FG_BRIGHT } else { FG })
+                    .add_modifier(if active { Modifier::BOLD } else { Modifier::empty() }),
+            ),
+        ]));
+    }
+
+    if max_envs > 0 {
+        lines.push(Line::from(""));
+        lines.push(Line::from(Span::styled(
+            " ENVIRONMENTS",
+            Style::default().fg(ACCENT2).add_modifier(Modifier::BOLD),
+        )));
+        for (i, env) in envs.iter().take(max_envs as usize).enumerate() {
+            let sel = i == app.selected_env;
+            let name = if sel {
+                format!("▸ {}", env.name)
+            } else {
+                format!("  {}", env.name)
+            };
+            lines.push(Line::from(Span::styled(
+                name,
+                Style::default()
+                    .fg(if sel { FG_BRIGHT } else { FG })
+                    .add_modifier(if sel { Modifier::BOLD } else { Modifier::empty() }),
+            )));
+        }
+    }
+
+    // Port + status. These are the values that were previously invisible
+    // outside their own tab. With per-environment ports, the configured value
+    // for the selected env matters as much as the live one.
+    let configured = app
+        .environments
+        .get(app.selected_env)
+        .and_then(|e| e.upload_port.clone());
+    let live = app.serial_port.clone();
+
+    lines.push(Line::from(""));
+    let mut port_header = vec![Span::styled(
+        " PORT",
+        Style::default().fg(ACCENT2).add_modifier(Modifier::BOLD),
+    )];
+    // Baud rides on the header: appending it to the state line overflows the
+    // sidebar's content width and gets clipped.
+    if app.serial_active {
+        port_header.push(Span::styled(
+            format!(" @{}", app.serial_baud),
+            Style::default().fg(DIM),
+        ));
+    }
+    lines.push(Line::from(port_header));
+
+    // Configured port for this environment (from platformio.ini).
+    if let Some(cp) = &configured {
+        lines.push(Line::from(vec![
+            Span::styled("  ini ", Style::default().fg(ACCENT2)),
+            Span::styled(cp.clone(), Style::default().fg(FG)),
+        ]));
+    }
+    // Live port, only when it differs from what is configured.
+    if let Some(lp) = &live {
+        if configured.as_deref() != Some(lp.as_str()) || !app.serial_active {
+            lines.push(Line::from(vec![
+                Span::styled("  live ", Style::default().fg(DIM)),
+                Span::styled(
+                    lp.clone(),
+                    Style::default().fg(if app.serial_active { SUCCESS } else { DIM }),
+                ),
+            ]));
+        }
+    }
+    if configured.is_none() && live.is_none() {
+        lines.push(Line::from(Span::styled(
+            "  none",
+            Style::default().fg(DIM),
+        )));
+    }
+
+    let (state, state_color) = if app.upload_monitor == Some(UploadMonitorPhase::Uploading) {
+        ("uploading", WARN)
+    } else if app.serial_active {
+        ("monitoring", SUCCESS)
+    } else if app.command_running {
+        ("busy", WARN)
+    } else {
+        ("idle", DIM)
+    };
+    if inner.height >= lines.len() as u16 + 1 {
+        lines.push(Line::from(vec![
+            Span::styled("  ● ", Style::default().fg(state_color)),
+            Span::styled(state, Style::default().fg(state_color)),
+        ]));
+    }
+
+    frame.render_widget(Paragraph::new(lines), inner);
+}
+
 // ── Tabs bar ────────────────────────────────────────────
 
 fn render_tabs(frame: &mut Frame, app: &App, area: Rect) {
+    // Below the sidebar threshold we fall back to a single row. Five labelled
+    // tabs need 88 columns, so on a classic 80-column terminal the last label
+    // gets clipped ("SER │"). Drop the labels and keep the number prefixes,
+    // which are the actual navigation keys.
+    let show_labels = area.width >= 88;
     let titles: Vec<Line> = Tab::ALL
         .iter()
         .enumerate()
         .map(|(i, t)| {
-            let icon = TAB_ICONS.get(i).unwrap_or(&"");
             let num = format!("{}", i + 1);
-            if app.tab == *t {
+            let active = app.tab == *t;
+            let (num_style, label_style) = if active {
+                (
+                    Style::default().fg(ACCENT).add_modifier(Modifier::BOLD),
+                    Style::default().fg(FG_BRIGHT).add_modifier(Modifier::BOLD),
+                )
+            } else {
+                (Style::default().fg(DIM), Style::default().fg(DIM))
+            };
+            if show_labels {
+                let icon = TAB_ICONS.get(i).unwrap_or(&"");
                 Line::from(vec![
-                    Span::styled(format!("{icon} "), Style::default().fg(ACCENT)),
-                    Span::styled(num.clone(), Style::default().fg(ACCENT).add_modifier(Modifier::DIM)),
+                    Span::styled(
+                        format!("{icon} "),
+                        Style::default().fg(if active { ACCENT } else { DIM }),
+                    ),
+                    Span::styled(num, num_style),
                     Span::styled(":", Style::default().fg(DIM)),
-                    Span::styled(t.label(), Style::default().fg(FG_BRIGHT).add_modifier(Modifier::BOLD)),
+                    Span::styled(t.label(), label_style),
                 ])
             } else {
                 Line::from(vec![
-                    Span::styled(format!("{icon} "), Style::default().fg(DIM)),
-                    Span::styled(num.clone(), Style::default().fg(DIM)),
-                    Span::styled(":", Style::default().fg(DIM)),
-                    Span::styled(t.label(), Style::default().fg(DIM)),
+                    Span::styled(num, num_style),
+                    Span::styled(" ", Style::default()),
                 ])
             }
         })
@@ -238,6 +516,20 @@ fn render_project(frame: &mut Frame, app: &App, area: Rect) {
                     Style::default().fg(DIM),
                 ));
             }
+            // Per-environment serial settings: this is what makes a multi-board
+            // setup legible, since each env can target a different port.
+            if let Some(port) = &env.upload_port {
+                spans.push(Span::styled(
+                    format!("  ⇥ {port}"),
+                    Style::default().fg(ACCENT),
+                ));
+            }
+            if let Some(baud) = env.monitor_speed {
+                spans.push(Span::styled(
+                    format!("  @{baud}"),
+                    Style::default().fg(DIM),
+                ));
+            }
 
             let line = Line::from(spans);
             let style = if selected {
@@ -330,30 +622,32 @@ fn render_output(frame: &mut Frame, app: &App, area: Rect) {
     let inner_rect = block.inner(area);
     let inner_height = inner_rect.height as usize;
     let total = app.output_lines.len();
-    let start = if total > inner_height {
-        app.output_scroll.min(total - inner_height)
-    } else {
-        0
-    };
 
     // Line number gutter width
-    let gutter_width = format!("{}", total).len();
+    let gutter_width = format!("{}", total.max(1)).len();
 
-    let lines: Vec<Line> = app.output_lines[start..]
+    let rows = visible_rows(
+        &app.output_lines,
+        app.output_scroll,
+        app.output_follow,
+        inner_height,
+        inner_rect.width,
+        app.wrap,
+        gutter_width,
+    );
+
+    let lines: Vec<Line> = rows
         .iter()
-        .take(inner_height)
-        .enumerate()
-        .map(|(i, l)| {
-            let line_num = start + i + 1;
-            let gutter = format!("{:>w$} │ ", line_num, w = gutter_width);
+        .map(|(text, num)| {
+            let gutter = format!("{:>w$} │ ", num, w = gutter_width);
 
-            let color = if l.contains("ERROR") || l.contains("error") || l.contains("FAILED") {
+            let color = if text.contains("ERROR") || text.contains("error") || text.contains("FAILED") {
                 ERROR
-            } else if l.contains("WARNING") || l.contains("warning") {
+            } else if text.contains("WARNING") || text.contains("warning") {
                 WARN
-            } else if l.contains("SUCCESS") || l.starts_with("══") {
+            } else if text.contains("SUCCESS") || text.starts_with("══") {
                 SUCCESS
-            } else if l.starts_with("──") || l.starts_with("Processing") {
+            } else if text.starts_with("──") || text.starts_with("Processing") {
                 ACCENT
             } else {
                 FG
@@ -361,33 +655,42 @@ fn render_output(frame: &mut Frame, app: &App, area: Rect) {
 
             Line::from(vec![
                 Span::styled(gutter, Style::default().fg(DIM)),
-                Span::styled(l.as_str(), Style::default().fg(color)),
+                Span::styled(text.clone(), Style::default().fg(color)),
             ])
         })
         .collect();
 
     // Scroll position indicator
-    let visible_end = (start + inner_height).min(total);
+    let last_shown = rows.last().map(|(_, n)| *n).unwrap_or(0);
     let pct = if total > 0 {
-        (visible_end * 100) / total
+        (last_shown * 100) / total
     } else {
         100
     };
-    let scroll_info = format!(" {visible_end}/{total} ({pct}%) ");
+    let follow_mark = if app.output_follow { "▼" } else { "⏸" };
+    let wrap_mark = if app.wrap { "wrap" } else { "nowrap" };
+    let scroll_info = format!(" {follow_mark} {last_shown}/{total} ({pct}%) {wrap_mark} ");
 
     let output = Paragraph::new(lines).block(
         block.title_bottom(
             Line::from(Span::styled(
                 scroll_info,
-                Style::default().fg(DIM),
+                Style::default().fg(if app.output_follow { DIM } else { WARN }),
             ))
             .right_aligned(),
         ),
     );
     frame.render_widget(output, area);
 
-    // Scrollbar
+    // Scrollbar tracks logical lines. While following, `visible_rows` has
+    // truncated the row list, so `rows.first()` would report a bogus position —
+    // the view is pinned to the bottom by definition.
     if total > inner_height {
+        let start = if app.output_follow {
+            total.saturating_sub(inner_height)
+        } else {
+            rows.first().map(|(_, n)| n.saturating_sub(1)).unwrap_or(0)
+        };
         let mut scrollbar_state = ScrollbarState::new(total.saturating_sub(inner_height))
             .position(start);
         let scrollbar = Scrollbar::new(ScrollbarOrientation::VerticalRight)
@@ -731,6 +1034,12 @@ fn render_serial(frame: &mut Frame, app: &App, area: Rect) {
         ("○ Disconnected", DIM)
     };
 
+    // Surface scroll state: otherwise the user cannot tell that output is still
+    // arriving behind a frozen view.
+    let follow_icon = if app.serial_follow { "▼" } else { "⏸" };
+    let follow_color = if app.serial_follow { DIM } else { WARN };
+    let wrap_icon = if app.wrap { "wrap" } else { "nowrap" };
+
     let block = Block::default()
         .borders(Borders::ALL)
         .border_set(border::ROUNDED)
@@ -738,8 +1047,14 @@ fn render_serial(frame: &mut Frame, app: &App, area: Rect) {
         .title(" Serial Monitor ")
         .title_style(Style::default().fg(ACCENT).add_modifier(Modifier::BOLD))
         .title_bottom(
-            Line::from(Span::styled(status, Style::default().fg(status_color)))
-                .right_aligned(),
+            Line::from(vec![
+                Span::styled(
+                    format!("{follow_icon} {wrap_icon} "),
+                    Style::default().fg(follow_color),
+                ),
+                Span::styled(status, Style::default().fg(status_color)),
+            ])
+            .right_aligned(),
         )
         .padding(Padding::horizontal(1));
 
@@ -771,27 +1086,43 @@ fn render_serial(frame: &mut Frame, app: &App, area: Rect) {
     // Serial output with line numbers
     let inner_height = output_area.height as usize;
     let total = app.serial_lines.len();
-    let start = if total > inner_height {
-        app.serial_scroll.min(total - inner_height)
-    } else {
-        0
-    };
-
     let gutter_width = format!("{}", total.max(1)).len();
 
-    let lines: Vec<Line> = app.serial_lines[start..]
+    let rows = visible_rows(
+        &app.serial_lines,
+        app.serial_scroll,
+        app.serial_follow,
+        inner_height,
+        output_area.width,
+        app.wrap,
+        gutter_width,
+    );
+
+    // A line still being received is shown as the final row, so partial
+    // output appears the moment it arrives.
+    let partial = app.serial_partial.as_ref().filter(|p| !p.is_empty());
+    let capacity = inner_height.saturating_sub(partial.is_some() as usize);
+
+    let mut lines: Vec<Line> = rows
         .iter()
-        .take(inner_height)
-        .enumerate()
-        .map(|(i, l)| {
-            let line_num = start + i + 1;
-            let gutter = format!("{:>w$} │ ", line_num, w = gutter_width);
+        .take(capacity)
+        .map(|(text, num)| {
+            let gutter = format!("{:>w$} │ ", num, w = gutter_width);
             Line::from(vec![
                 Span::styled(gutter, Style::default().fg(DIM)),
-                Span::raw(l.as_str()),
+                Span::raw(text.clone()),
             ])
         })
         .collect();
+
+    if let Some(p) = partial {
+        let num = app.serial_lines.len() + 1;
+        let gutter = format!("{:>w$} │ ", num, w = gutter_width);
+        lines.push(Line::from(vec![
+            Span::styled(gutter, Style::default().fg(DIM)),
+            Span::styled(p.clone(), Style::default().fg(ACCENT)),
+        ]));
+    }
 
     let output = Paragraph::new(lines);
     frame.render_widget(output, output_area);
@@ -911,6 +1242,8 @@ fn render_upload_monitor(frame: &mut Frame, app: &App, area: Rect) {
         frame,
         &app.upload_output_lines,
         app.upload_output_scroll,
+        true,
+        app.wrap,
         upload_inner,
     );
 
@@ -935,6 +1268,8 @@ fn render_upload_monitor(frame: &mut Frame, app: &App, area: Rect) {
             frame,
             &app.serial_lines,
             app.serial_scroll,
+            app.serial_follow,
+            app.wrap,
             serial_inner,
         );
     } else {
@@ -947,38 +1282,51 @@ fn render_upload_monitor(frame: &mut Frame, app: &App, area: Rect) {
 }
 
 /// Render a scrollable, line-numbered log pane.
-fn render_log_pane(frame: &mut Frame, lines: &[String], scroll: usize, area: Rect) {
+fn render_log_pane(
+    frame: &mut Frame,
+    lines: &[String],
+    scroll: usize,
+    follow: bool,
+    wrap: bool,
+    area: Rect,
+) {
     if lines.is_empty() {
         return;
     }
     let height = area.height as usize;
     let total = lines.len();
-    let start = if total > height {
-        scroll.min(total - height)
-    } else {
-        0
-    };
     let gutter_width = format!("{}", total.max(1)).len();
 
-    let rendered: Vec<Line> = lines[start..]
+    let rows = visible_rows(
+        lines,
+        scroll,
+        follow,
+        height,
+        area.width,
+        wrap,
+        gutter_width,
+    );
+
+    let rendered: Vec<Line> = rows
         .iter()
-        .take(height)
-        .enumerate()
-        .map(|(i, l)| {
-            let line_num = start + i + 1;
-            let gutter = format!("{:>w$} │ ", line_num, w = gutter_width);
-            let color = if l.contains("ERROR") || l.contains("FAILED") || l.contains("error") {
+        .map(|(text, num)| {
+            let gutter = format!("{:>w$} │ ", num, w = gutter_width);
+            let color = if text.contains("ERROR") || text.contains("FAILED") || text.contains("error")
+            {
                 ERROR
-            } else if l.contains("WARNING") || l.contains("warning") {
+            } else if text.contains("WARNING") || text.contains("warning") {
                 WARN
-            } else if l.contains("SUCCESS") || l.contains("Writing") || l.contains("Hash of data") {
+            } else if text.contains("SUCCESS")
+                || text.contains("Writing")
+                || text.contains("Hash of data")
+            {
                 SUCCESS
             } else {
                 FG
             };
             Line::from(vec![
                 Span::styled(gutter, Style::default().fg(DIM)),
-                Span::styled(l.as_str(), Style::default().fg(color)),
+                Span::styled(text.clone(), Style::default().fg(color)),
             ])
         })
         .collect();
@@ -986,6 +1334,13 @@ fn render_log_pane(frame: &mut Frame, lines: &[String], scroll: usize, area: Rec
     frame.render_widget(Paragraph::new(rendered), area);
 
     if total > height {
+        // Same reasoning as the Output tab: a truncated row list makes
+        // `rows.first()` meaningless while following.
+        let start = if follow {
+            total.saturating_sub(height)
+        } else {
+            rows.first().map(|(_, n)| n.saturating_sub(1)).unwrap_or(0)
+        };
         let mut sb = ScrollbarState::new(total.saturating_sub(height)).position(start);
         frame.render_stateful_widget(
             Scrollbar::new(ScrollbarOrientation::VerticalRight)
@@ -1046,6 +1401,14 @@ fn render_keybinds(frame: &mut Frame, app: &App, area: Rect) {
             s.extend(key_badge("Esc", "back"));
             s
         }
+        InputMode::PortInput => {
+            let mut s = Vec::new();
+            s.push(Span::styled(" ", Style::default()));
+            s.extend(key_badge("Type", "port path"));
+            s.extend(key_badge("⏎", "confirm"));
+            s.extend(key_badge("Esc", "cancel"));
+            s
+        }
         InputMode::Normal => {
             let mut s = Vec::new();
             s.push(Span::styled(" ", Style::default()));
@@ -1060,9 +1423,13 @@ fn render_keybinds(frame: &mut Frame, app: &App, area: Rect) {
                     s.extend(key_badge("q", "Quit"));
                 }
                 Tab::Output => {
+                    s.extend(key_badge("b", "Build"));
+                    s.extend(key_badge("u", "Upload"));
+                    s.extend(key_badge("U", "Upload+Mon"));
+                    s.extend(key_badge("x", "Clean"));
                     s.extend(key_badge("j/k", "Scroll"));
-                    s.extend(key_badge("g/G", "Top/Bot"));
-                    s.extend(key_badge("Tab", "Next"));
+                    s.extend(key_badge("G", "Follow"));
+                    s.extend(key_badge("w", "Wrap"));
                     s.extend(key_badge("q", "Quit"));
                 }
                 Tab::Library => {
@@ -1084,13 +1451,17 @@ fn render_keybinds(frame: &mut Frame, app: &App, area: Rect) {
                     if app.upload_monitor.is_some() {
                         s.extend(key_badge("s", "Stop Monitor"));
                         s.extend(key_badge("Esc", "Abort"));
-                        s.extend(key_badge("j/k", "Scroll"));
+                        s.extend(key_badge("b", "Rebuild"));
+                        s.extend(key_badge("U", "Reflash"));
                         s.extend(key_badge("q", "Quit"));
                     } else {
                         s.extend(key_badge("m", "Connect"));
                         s.extend(key_badge("s", "Stop"));
                         s.extend(key_badge("i", "Input"));
-                        s.extend(key_badge("j/k", "Scroll"));
+                        s.extend(key_badge("b", "Rebuild"));
+                        s.extend(key_badge("U", "Reflash"));
+                        s.extend(key_badge("G", "Follow"));
+                        s.extend(key_badge("w", "Wrap"));
                         s.extend(key_badge("q", "Quit"));
                     }
                 }
@@ -1108,10 +1479,10 @@ fn render_keybinds(frame: &mut Frame, app: &App, area: Rect) {
 fn render_port_picker(frame: &mut Frame, app: &App) {
     let area = frame.area();
 
-    // Center popup: 50 wide, up to 14 tall
-    let popup_width = 50u16.min(area.width.saturating_sub(4));
+    // Center popup: 54 wide, up to 16 tall
+    let popup_width = 54u16.min(area.width.saturating_sub(4));
     let list_height = app.port_picker_items.len() as u16 + 2; // +2 for border
-    let popup_height = list_height.clamp(5, 14).min(area.height.saturating_sub(4));
+    let popup_height = list_height.clamp(6, 16).min(area.height.saturating_sub(4));
     let x = (area.width.saturating_sub(popup_width)) / 2;
     let y = (area.height.saturating_sub(popup_height)) / 2;
     let popup_area = Rect::new(x, y, popup_width, popup_height);
@@ -1120,6 +1491,7 @@ fn render_port_picker(frame: &mut Frame, app: &App) {
     frame.render_widget(Clear, popup_area);
 
     let upload_monitor_mode = app.popup == Some(Popup::PortPickerUploadMonitor);
+    let typing = app.input_mode == InputMode::PortInput;
 
     let loading_suffix = if app.port_picker_loading { " (scanning)" } else { "" };
     let (title, title_color) = if upload_monitor_mode {
@@ -1134,10 +1506,15 @@ fn render_port_picker(frame: &mut Frame, app: &App) {
         )
     };
 
-    let hint = if upload_monitor_mode {
-        " j/k:Nav  Enter:Upload+Monitor  Esc:Cancel "
+    let action = if upload_monitor_mode {
+        "Upload+Monitor"
     } else {
-        " j/k:Nav  Enter:Upload  Esc:Cancel "
+        "Upload"
+    };
+    let hint = if typing {
+        format!(" Enter:{action}  Esc:Cancel ")
+    } else {
+        format!(" j/k:Nav  Enter:{action}  p:Type a port  Esc:Cancel ")
     };
 
     let block = Block::default()
@@ -1150,48 +1527,80 @@ fn render_port_picker(frame: &mut Frame, app: &App) {
                 .fg(title_color)
                 .add_modifier(Modifier::BOLD),
         )
-        .title_bottom(
-            Line::from(Span::styled(hint, Style::default().fg(DIM))).right_aligned(),
-        )
+        .title_bottom(Line::from(Span::styled(hint, Style::default().fg(DIM))).right_aligned())
         .style(Style::default().bg(Color::Rgb(30, 33, 39)));
 
     let inner = block.inner(popup_area);
     frame.render_widget(block, popup_area);
 
-    if app.port_picker_loading && app.port_picker_items.len() <= 1 {
-        let spinner = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
-        let spin = spinner[(app.frame as usize / 2) % spinner.len()];
-        let msg = Paragraph::new(vec![
+    // Typing a port replaces the list: it is a modal entry step.
+    if typing {
+        let cursor = "│";
+        let lines = vec![
+            Line::from(""),
             Line::from(vec![
-                Span::styled(format!("  {spin} "), Style::default().fg(WARN)),
-                Span::styled("Scanning for devices...", Style::default().fg(DIM)),
+                Span::styled("  Port: ", Style::default().fg(DIM)),
+                Span::styled(
+                    format!("{}{cursor}", app.port_input),
+                    Style::default().fg(FG_BRIGHT),
+                ),
             ]),
+            Line::from(""),
             Line::from(Span::styled(
-                "  (\"Auto\" can be confirmed now)",
+                "  e.g. /dev/ttyUSB0, /dev/serial/by-id/...",
                 Style::default().fg(DIM),
             )),
-        ]);
-        frame.render_widget(msg, inner);
+        ];
+        frame.render_widget(Paragraph::new(lines), inner);
         return;
     }
+
+    let spinner = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏'];
+    let spin = spinner[(app.frame as usize / 2) % spinner.len()];
 
     let items: Vec<ListItem> = app
         .port_picker_items
         .iter()
         .enumerate()
-        .map(|(i, label)| {
+        .map(|(i, opt)| {
             let selected = i == app.port_picker_selected;
             let marker = if selected { "▸ " } else { "  " };
-            let line = Line::from(vec![
+
+            // Mark where each entry comes from, so a custom ini port is
+            // recognisable at a glance.
+            let (badge, badge_color) = if opt.from_ini {
+                ("ini ", ACCENT2)
+            } else if opt.type_prompt {
+                ("    ", DIM)
+            } else {
+                ("    ", DIM)
+            };
+
+            let mut spans = vec![
                 Span::styled(
                     marker,
                     Style::default().fg(if selected { ACCENT } else { DIM }),
                 ),
+                Span::styled(badge, Style::default().fg(badge_color)),
                 Span::styled(
-                    label.as_str(),
-                    Style::default().fg(if selected { FG_BRIGHT } else { FG }),
+                    opt.label.clone(),
+                    Style::default()
+                        .fg(if selected { FG_BRIGHT } else { FG })
+                        .add_modifier(if opt.type_prompt {
+                            Modifier::ITALIC
+                        } else {
+                            Modifier::empty()
+                        }),
                 ),
-            ]);
+            ];
+            if app.port_picker_loading && opt.type_prompt {
+                spans.push(Span::styled(
+                    format!("  {spin}"),
+                    Style::default().fg(DIM),
+                ));
+            }
+
+            let line = Line::from(spans);
             let style = if selected {
                 Style::default().bg(SURFACE_HL)
             } else {

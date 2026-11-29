@@ -6,6 +6,25 @@ use tokio::sync::mpsc;
 use crate::event::AppEvent;
 use crate::pio::{self, PioDevice, PioEnv, PioPackage};
 
+/// Maximum number of log lines kept per buffer. Older lines are dropped so
+/// that rendering cost stays flat no matter how long the device talks.
+const LOG_CAPACITY: usize = 20_000;
+
+/// Lines are dropped in blocks rather than one at a time, so the trim cost is
+/// amortised instead of paid on every line once the buffer is full.
+const LOG_TRIM_BLOCK: usize = 1_000;
+
+/// Drop the oldest lines once a buffer exceeds `LOG_CAPACITY`, keeping the
+/// scroll position pointing at the same content.
+fn trim_log(lines: &mut Vec<String>, scroll: &mut usize) {
+    if lines.len() <= LOG_CAPACITY + LOG_TRIM_BLOCK {
+        return;
+    }
+    let excess = lines.len() - LOG_CAPACITY;
+    lines.drain(..excess);
+    *scroll = scroll.saturating_sub(excess);
+}
+
 /// Build the `pio run -t upload` argument list, optionally pinning a port.
 fn upload_args(env_name: &str, port: Option<&str>) -> Vec<String> {
     let mut args = vec![
@@ -64,6 +83,7 @@ pub enum InputMode {
     Normal,
     Search,       // library search bar
     SerialInput,  // typing into serial monitor
+    PortInput,    // typing a serial port path
 }
 
 // ── Popup ───────────────────────────────────────────────
@@ -80,6 +100,21 @@ pub enum Popup {
 pub enum UploadMonitorPhase {
     Uploading,
     Monitoring,
+}
+
+// ── Port picker option ──────────────────────────────────
+
+/// One entry in the port picker. The port value is stored directly rather than
+/// parsed back out of the display label.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PortOption {
+    pub label: String,
+    /// `None` means "let PlatformIO decide".
+    pub value: Option<String>,
+    /// Prompt the user to type a port instead of using `value`.
+    pub type_prompt: bool,
+    /// True when the value comes from `platformio.ini` for this environment.
+    pub from_ini: bool,
 }
 
 // ── Library sub-view ────────────────────────────────────
@@ -106,6 +141,9 @@ pub struct App {
     // Command output
     pub output_lines: Vec<String>,
     pub output_scroll: usize,
+    /// While true, new output keeps the view pinned to the bottom. Scrolling up
+    /// clears it so incoming lines no longer yank the view away.
+    pub output_follow: bool,
     pub command_running: bool,
     pub last_command: String,
     pub last_success: Option<bool>,
@@ -131,9 +169,18 @@ pub struct App {
     // Serial
     pub serial_lines: Vec<String>,
     pub serial_scroll: usize,
+    /// Same semantics as `output_follow`, for the monitor pane.
+    pub serial_follow: bool,
+    /// The line currently being received, without its terminator. Rendered as
+    /// the last row so partial output shows up immediately.
+    pub serial_partial: Option<String>,
     pub serial_input: String,
     pub serial_session: Option<pio::SerialSession>,
     pub serial_active: bool,
+    /// Port and baud of the live monitor, for the sidebar. Kept even after the
+    /// session ends so the last-used values stay visible.
+    pub serial_port: Option<String>,
+    pub serial_baud: u32,
 
     // Upload & Monitor
     pub upload_monitor: Option<UploadMonitorPhase>,
@@ -143,9 +190,14 @@ pub struct App {
 
     // Port picker popup
     pub popup: Option<Popup>,
-    pub port_picker_items: Vec<String>,
+    /// Wrap long log lines instead of clipping them. Applies to the Output tab
+    /// and the monitor panes.
+    pub wrap: bool,
+    pub port_picker_items: Vec<PortOption>,
     pub port_picker_selected: usize,
     pub port_picker_loading: bool,
+    /// Text being typed into the "type a port" entry.
+    pub port_input: String,
 
     // Event channel (to spawn async commands)
     tx: mpsc::UnboundedSender<AppEvent>,
@@ -170,6 +222,7 @@ impl App {
             selected_env: 0,
             output_lines: Vec::new(),
             output_scroll: 0,
+            output_follow: true,
             command_running: false,
             last_command: String::new(),
             last_success: None,
@@ -187,17 +240,23 @@ impl App {
             selected_device_port: None,
             serial_lines: Vec::new(),
             serial_scroll: 0,
+            serial_follow: true,
+            serial_partial: None,
             serial_input: String::new(),
             serial_session: None,
             serial_active: false,
+            serial_port: None,
+            serial_baud: 115200,
             upload_monitor: None,
             upload_monitor_port: None,
             upload_output_lines: Vec::new(),
             upload_output_scroll: 0,
             popup: None,
+            wrap: true,
             port_picker_items: Vec::new(),
             port_picker_selected: 0,
             port_picker_loading: false,
+            port_input: String::new(),
             tx,
             frame: 0,
         }
@@ -223,45 +282,58 @@ impl App {
 
     pub fn push_output(&mut self, line: String) {
         self.output_lines.push(line);
-        self.output_scroll = self.output_lines.len().saturating_sub(1);
+        // Only chase the bottom while following; otherwise a scroll-up would be
+        // undone by the very next line.
+        if self.output_follow {
+            self.output_scroll = self.output_lines.len().saturating_sub(1);
+        }
+        // Keep the log bounded. A chatty device would otherwise grow the
+        // buffer without limit, and every frame would pay for the whole
+        // history.
+        trim_log(&mut self.output_lines, &mut self.output_scroll);
 
-        // Upload & Monitor uploading phase: mirror to upload pane
+        // Upload & Monitor uploading phase: mirror the build log.
         if self.upload_monitor == Some(UploadMonitorPhase::Uploading) {
             let last = self.output_lines.last().cloned().unwrap_or_default();
             self.upload_output_lines.push(last);
             self.upload_output_scroll = self.upload_output_lines.len().saturating_sub(1);
-        }
-
-        // Serial active: mirror to serial pane
-        if self.serial_active {
-            let last = self.output_lines.last().cloned().unwrap_or_default();
-            self.serial_lines.push(last);
-            self.serial_scroll = self.serial_lines.len().saturating_sub(1);
+            trim_log(&mut self.upload_output_lines, &mut self.upload_output_scroll);
         }
     }
 
-    pub fn command_finished(&mut self, success: bool) {
-        // Serial monitor disconnected
-        if self.serial_active {
-            self.serial_active = false;
-            if let Some(s) = self.serial_session.take() {
-                s.stop();
-            }
-
-            if self.upload_monitor == Some(UploadMonitorPhase::Monitoring) {
-                self.upload_monitor = None;
-                self.serial_lines.push("-- Serial disconnected --".into());
-            } else {
-                self.output_lines.push("-- Serial disconnected --".into());
-            }
+    /// A complete line arriving from the serial device.
+    ///
+    /// Kept separate from `push_output`, which is also used for `pio` command
+    /// output: mixing the two would put a build log line into the serial pane.
+    pub fn push_serial_line(&mut self, line: String) {
+        if !self.serial_active {
             return;
         }
+        self.serial_lines.push(line);
+        // The pending partial line has now been completed.
+        self.serial_partial = None;
+        if self.serial_follow {
+            self.serial_scroll = self.serial_lines.len().saturating_sub(1);
+        }
+        trim_log(&mut self.serial_lines, &mut self.serial_scroll);
+    }
 
+    /// A line that has not been terminated yet. Shown as the last row.
+    pub fn push_serial_partial(&mut self, text: String) {
+        if !self.serial_active {
+            return;
+        }
+        self.serial_partial = Some(text);
+    }
+
+    pub fn command_finished(&mut self, success: bool) {
         self.command_running = false;
         self.last_success = Some(success);
         let status = if success { "SUCCESS" } else { "FAILED" };
         self.output_lines.push(format!("== {status} =="));
-        self.output_scroll = self.output_lines.len().saturating_sub(1);
+        if self.output_follow {
+            self.output_scroll = self.output_lines.len().saturating_sub(1);
+        }
 
         // Upload & Monitor: upload done -> auto start serial
         if self.upload_monitor == Some(UploadMonitorPhase::Uploading) {
@@ -287,6 +359,24 @@ impl App {
         }
     }
 
+    /// The serial port dropped on its own. This is *not* a command result, so it
+    /// must not disturb `command_running` — a build may still be in flight.
+    pub fn on_serial_closed(&mut self) {
+        if self.serial_session.is_none() && !self.serial_active {
+            return;
+        }
+        self.serial_session = None;
+        self.serial_active = false;
+        self.input_mode = InputMode::Normal;
+
+        if self.upload_monitor == Some(UploadMonitorPhase::Monitoring) {
+            self.upload_monitor = None;
+            self.serial_lines.push("-- Serial disconnected --".into());
+        } else if self.upload_monitor.is_none() {
+            self.serial_lines.push("-- Serial disconnected --".into());
+        }
+    }
+
     // ── Key handling ────────────────────────────────────
     //
     // Everything here is synchronous: long-running `pio` work is dispatched to
@@ -295,6 +385,14 @@ impl App {
     pub fn handle_key(&mut self, key: KeyEvent) {
         // Only handle Press events
         if key.kind != KeyEventKind::Press {
+            return;
+        }
+
+        // Typing a port must win over popup navigation: the popup is the
+        // backdrop for the entry, not the key target. Without this, typed
+        // characters get interpreted as popup commands.
+        if self.input_mode == InputMode::PortInput {
+            self.handle_port_input_key(key);
             return;
         }
 
@@ -307,6 +405,7 @@ impl App {
         match self.input_mode {
             InputMode::Search => self.handle_search_key(key),
             InputMode::SerialInput => self.handle_serial_key(key),
+            InputMode::PortInput => self.handle_port_input_key(key),
             InputMode::Normal => self.handle_normal_key(key),
         }
     }
@@ -430,13 +529,65 @@ impl App {
     }
 
     /// True while something is in flight; used to keep repainting.
-    pub fn is_busy(&self) -> bool {
+    /// True when something on screen is actually animating, so a redraw is
+    /// worth the cost.
+    ///
+    /// A live serial monitor on its own is *not* animated: new data triggers
+    /// its own redraw. Only spinners need a periodic tick, and redrawing a
+    /// static screen every 50ms would both waste CPU and add queueing delay
+    /// to incoming output.
+    pub fn needs_animation(&self) -> bool {
         self.command_running
-            || self.serial_active
             || self.devices_loading
             || self.lib_loading
             || self.search_loading
             || self.port_picker_loading
+            || self.upload_monitor == Some(UploadMonitorPhase::Uploading)
+    }
+
+    // ── Project actions (shared by Project/Output/Serial views) ──
+
+    /// Build / Upload / Upload+Monitor / Clean. Available from any view so the
+    /// user never has to walk back to the Project tab to run the next step.
+    ///
+    /// Returns true when the key was a project action.
+    fn handle_project_action(&mut self, key: KeyEvent) -> bool {
+        if !self.has_project || self.environments.is_empty() {
+            return false;
+        }
+        match key.code {
+            KeyCode::Char('b') => {
+                self.prepare_command_start();
+                self.run_pio(&["run"]);
+                true
+            }
+            KeyCode::Char('u') => {
+                self.prepare_command_start();
+                self.open_port_picker(Popup::PortPicker);
+                true
+            }
+            KeyCode::Char('U') => {
+                self.prepare_command_start();
+                self.open_port_picker(Popup::PortPickerUploadMonitor);
+                true
+            }
+            KeyCode::Char('x') => {
+                self.prepare_command_start();
+                self.run_pio(&["run", "-t", "clean"]);
+                true
+            }
+            _ => false,
+        }
+    }
+
+    /// Free the serial port before a flash/upload and drop out of the monitor
+    /// split view. A build alone does not touch the port, so it leaves any live
+    /// monitor running.
+    fn prepare_command_start(&mut self) {
+        if self.serial_session.is_some() {
+            self.stop_serial();
+        }
+        self.upload_monitor = None;
     }
 
     // ── Project tab ─────────────────────────────────────
@@ -455,12 +606,10 @@ impl App {
                         (self.selected_env + 1).min(self.environments.len() - 1);
                 }
             }
-            KeyCode::Char('b') => self.run_pio(&["run"]),
-            KeyCode::Char('u') => self.open_port_picker(Popup::PortPicker),
-            KeyCode::Char('U') => self.open_port_picker(Popup::PortPickerUploadMonitor),
-            KeyCode::Char('x') => self.run_pio(&["run", "-t", "clean"]),
             KeyCode::Char('m') => self.start_serial(),
-            _ => {}
+            _ => {
+                self.handle_project_action(key);
+            }
         }
     }
 
@@ -483,6 +632,7 @@ impl App {
         self.output_lines.clear();
         self.output_lines.push(format!("── {label} ──"));
         self.output_scroll = 0;
+        self.output_follow = true;
         self.command_running = true;
         self.last_command = label;
         self.last_success = None;
@@ -504,24 +654,78 @@ impl App {
         }
         self.popup = Some(kind);
         self.port_picker_selected = 0;
-        self.port_picker_items = vec!["Auto (detect)".to_string()];
-        // Reuse the shared loader; the popup shows its own spinner meanwhile.
+        self.port_input.clear();
+        self.port_picker_items = self.port_options(None);
+        // The list is usable right away: the environment's own port and the
+        // typed entry need no device scan. The scan only adds detected boards.
         self.refresh_devices();
         self.port_picker_loading = self.devices_loading;
+    }
+
+    /// Options for the picker. `devices` adds detected ports when available.
+    fn port_options(&self, devices: Option<&[PioDevice]>) -> Vec<PortOption> {
+        let mut opts = vec![PortOption {
+            label: "Auto (detect)".to_string(),
+            value: None,
+            type_prompt: false,
+            from_ini: false,
+        }];
+
+        // The environment's configured port first — this is the "custom port
+        // per environment" workflow, and it needs no scanning.
+        if let Some(port) = self
+            .environments
+            .get(self.selected_env)
+            .and_then(|e| e.upload_port.clone())
+        {
+            opts.push(PortOption {
+                label: format!("{port}  (from platformio.ini)"),
+                value: Some(port),
+                type_prompt: false,
+                from_ini: true,
+            });
+        }
+
+        if let Some(devs) = devices {
+            for dev in devs {
+                // Skip a duplicate of the ini port.
+                if opts
+                    .iter()
+                    .any(|o| o.value.as_deref() == Some(dev.port.as_str()))
+                {
+                    continue;
+                }
+                let label = if dev.description.is_empty() || dev.description == "n/a" {
+                    dev.port.clone()
+                } else {
+                    format!("{}  {}", dev.port, dev.description)
+                };
+                opts.push(PortOption {
+                    label,
+                    value: Some(dev.port.clone()),
+                    type_prompt: false,
+                    from_ini: false,
+                });
+            }
+        }
+
+        // Escape hatch for anything PlatformIO does not report (e.g. a udev
+        // symlink, a /tmp pty, a socket).
+        opts.push(PortOption {
+            label: "Type a port...".to_string(),
+            value: None,
+            type_prompt: true,
+            from_ini: false,
+        });
+
+        opts
     }
 
     pub fn on_devices_loaded(&mut self, devs: Vec<PioDevice>) {
         self.devices_loading = false;
         self.port_picker_loading = false;
-        self.port_picker_items = vec!["Auto (detect)".to_string()];
-        for dev in &devs {
-            let label = if dev.description.is_empty() || dev.description == "n/a" {
-                dev.port.clone()
-            } else {
-                format!("{} -- {}", dev.port, dev.description)
-            };
-            self.port_picker_items.push(label);
-        }
+        // Rebuild from the freshly scanned devices, keeping ini + typed entries.
+        self.port_picker_items = self.port_options(Some(&devs));
         self.devices = devs;
     }
 
@@ -534,21 +738,11 @@ impl App {
         }
     }
 
-    /// Extract the selected port (None = Auto) from the picker list.
-    fn port_picker_port(&self) -> Option<String> {
-        if self.port_picker_selected == 0 {
-            None
-        } else {
-            let label = &self.port_picker_items[self.port_picker_selected];
-            let port = label.split(" -- ").next().unwrap_or(label);
-            Some(port.to_string())
-        }
-    }
-
     fn handle_port_picker_key(&mut self, key: KeyEvent) {
         match key.code {
             KeyCode::Esc | KeyCode::Char('q') => {
                 self.popup = None;
+                self.port_input.clear();
             }
             KeyCode::Up | KeyCode::Char('k') => {
                 self.port_picker_selected = self.port_picker_selected.saturating_sub(1);
@@ -559,21 +753,57 @@ impl App {
                         (self.port_picker_selected + 1).min(self.port_picker_items.len() - 1);
                 }
             }
+            // Entry point for a port PlatformIO does not report.
+            KeyCode::Char('p') | KeyCode::Char('/') => {
+                self.port_input.clear();
+                self.input_mode = InputMode::PortInput;
+            }
             KeyCode::Enter => {
-                // "Auto" needs no device data, so it can proceed mid-scan.
-                // A specific port is only actionable once the list has loaded.
-                if self.port_picker_loading && self.port_picker_selected != 0 {
+                let Some(opt) = self.port_picker_items.get(self.port_picker_selected) else {
+                    return;
+                };
+                if opt.type_prompt {
+                    self.port_input.clear();
+                    self.input_mode = InputMode::PortInput;
                     return;
                 }
-                let port = self.port_picker_port();
+                let port = opt.value.clone();
                 let mode = self.popup;
                 self.popup = None;
                 match mode {
-                    Some(Popup::PortPickerUploadMonitor) => {
-                        self.upload_and_monitor(port);
-                    }
+                    Some(Popup::PortPickerUploadMonitor) => self.upload_and_monitor(port),
                     _ => self.upload_with_port(port),
                 }
+            }
+            _ => {}
+        }
+    }
+
+    fn handle_port_input_key(&mut self, key: KeyEvent) {
+        match key.code {
+            KeyCode::Esc => {
+                self.input_mode = InputMode::Normal;
+                self.port_input.clear();
+            }
+            KeyCode::Backspace => {
+                self.port_input.pop();
+            }
+            KeyCode::Enter => {
+                let typed = self.port_input.trim().to_string();
+                self.input_mode = InputMode::Normal;
+                self.port_input.clear();
+                if typed.is_empty() {
+                    return;
+                }
+                let mode = self.popup;
+                self.popup = None;
+                match mode {
+                    Some(Popup::PortPickerUploadMonitor) => self.upload_and_monitor(Some(typed)),
+                    _ => self.upload_with_port(Some(typed)),
+                }
+            }
+            KeyCode::Char(c) => {
+                self.port_input.push(c);
             }
             _ => {}
         }
@@ -590,6 +820,7 @@ impl App {
         self.output_lines.clear();
         self.output_lines.push(format!("-- {label} --"));
         self.output_scroll = 0;
+        self.output_follow = true;
         self.command_running = true;
         self.last_command = label;
         self.last_success = None;
@@ -619,6 +850,7 @@ impl App {
         self.output_lines.clear();
         self.output_lines.push(format!("-- {label} --"));
         self.output_scroll = 0;
+        self.output_follow = true;
         self.command_running = true;
         self.last_command = label;
         self.last_success = None;
@@ -633,17 +865,29 @@ impl App {
 
     fn handle_output_key(&mut self, key: KeyEvent) {
         match key.code {
+            // Repeat the previous step without leaving this tab.
+            KeyCode::Char('b') | KeyCode::Char('u') | KeyCode::Char('U') | KeyCode::Char('x')
+                if !self.command_running =>
+            {
+                self.handle_project_action(key);
+            }
+            KeyCode::Char('w') => self.wrap = !self.wrap,
             KeyCode::Up | KeyCode::Char('k') => {
+                self.output_follow = false;
                 self.output_scroll = self.output_scroll.saturating_sub(1);
             }
             KeyCode::Down | KeyCode::Char('j') => {
-                self.output_scroll = (self.output_scroll + 1)
-                    .min(self.output_lines.len().saturating_sub(1));
+                let max = self.output_lines.len().saturating_sub(1);
+                self.output_scroll = (self.output_scroll + 1).min(max);
+                // Reaching the last line resumes following.
+                self.output_follow = self.output_scroll >= max;
             }
             KeyCode::Home | KeyCode::Char('g') => {
+                self.output_follow = false;
                 self.output_scroll = 0;
             }
             KeyCode::End | KeyCode::Char('G') => {
+                self.output_follow = true;
                 self.output_scroll = self.output_lines.len().saturating_sub(1);
             }
             _ => {}
@@ -767,7 +1011,7 @@ impl App {
 
     fn handle_serial_tab_key(&mut self, key: KeyEvent) {
         match key.code {
-            KeyCode::Char('m') if !self.serial_active => {
+            KeyCode::Char('m') if !self.serial_active && self.upload_monitor.is_none() => {
                 self.start_serial();
             }
             KeyCode::Char('s') if self.serial_active => {
@@ -784,12 +1028,33 @@ impl App {
                     self.stop_serial();
                 }
             }
+            // Reflash or rebuild straight from the monitor view; this releases
+            // the port first so the upload can claim it.
+            KeyCode::Char('b') | KeyCode::Char('u') | KeyCode::Char('U')
+                if !self.command_running =>
+            {
+                self.handle_project_action(key);
+            }
+            KeyCode::Char('x') if !self.command_running => {
+                self.handle_project_action(key);
+            }
+            KeyCode::Char('w') => self.wrap = !self.wrap,
             KeyCode::Up | KeyCode::Char('k') => {
+                self.serial_follow = false;
                 self.serial_scroll = self.serial_scroll.saturating_sub(1);
             }
             KeyCode::Down | KeyCode::Char('j') => {
-                self.serial_scroll = (self.serial_scroll + 1)
-                    .min(self.serial_lines.len().saturating_sub(1));
+                let max = self.serial_lines.len().saturating_sub(1);
+                self.serial_scroll = (self.serial_scroll + 1).min(max);
+                self.serial_follow = self.serial_scroll >= max;
+            }
+            KeyCode::Home | KeyCode::Char('g') => {
+                self.serial_follow = false;
+                self.serial_scroll = 0;
+            }
+            KeyCode::End | KeyCode::Char('G') => {
+                self.serial_follow = true;
+                self.serial_scroll = self.serial_lines.len().saturating_sub(1);
             }
             _ => {}
         }
@@ -836,7 +1101,10 @@ impl App {
         self.serial_lines
             .push(format!("-- Connecting to {port} @ {baud} --"));
         self.serial_scroll = 0;
+        self.serial_follow = true;
         self.serial_active = true;
+        self.serial_port = Some(port.clone());
+        self.serial_baud = baud;
 
         // Only switch tab for standalone monitor, not upload+monitor split view
         if self.upload_monitor.is_none() {

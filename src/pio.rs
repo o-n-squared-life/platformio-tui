@@ -278,6 +278,9 @@ pub fn spawn_serial_monitor(
                 events: libc::POLLIN,
                 revents: 0,
             };
+            // A 100ms timeout is not the source of latency: the read happens
+            // as soon as poll reports readable. A shorter timeout was measured
+            // to be *slower* (more wakeups competing with the redraw).
             let ready = unsafe { libc::poll(&mut pfd, 1, 100) };
             if ready > 0 && (pfd.revents & libc::POLLIN) != 0 {
                 let n = unsafe {
@@ -288,12 +291,13 @@ pub fn spawn_serial_monitor(
                     while let Some(pos) = pending.find('\n') {
                         let line: String = pending.drain(..=pos).collect();
                         let line = line.trim_end_matches(['\r', '\n']).to_string();
-                        let _ = tx_r.send(AppEvent::CommandOutput(line));
+                        let _ = tx_r.send(AppEvent::SerialLine(line));
                     }
-                    // Flush a stale partial line if it grows without newlines.
-                    if pending.len() > 4096 {
-                        let line = std::mem::take(&mut pending);
-                        let _ = tx_r.send(AppEvent::CommandOutput(line));
+                    // Publish the incomplete tail right away. A device that
+                    // writes without a newline (progress bars, partial JSON)
+                    // should show up immediately, not on the next terminator.
+                    if !pending.is_empty() {
+                        let _ = tx_r.send(AppEvent::SerialPartial(pending.clone()));
                     }
                 } else if n < 0 {
                     let err = std::io::Error::last_os_error();
@@ -307,7 +311,7 @@ pub fn spawn_serial_monitor(
 
         // Only report a disconnect if the port dropped on its own.
         if !stop_r.load(Ordering::SeqCst) {
-            let _ = tx_r.send(AppEvent::CommandFinished { success: false });
+            let _ = tx_r.send(AppEvent::SerialClosed);
         }
     });
 
@@ -622,12 +626,14 @@ mod tests {
         };
         assert_eq!(n as usize, payload.len(), "master write failed");
 
-        // Expect the line via the event channel.
+        // Expect the line via the event channel. The device sent a terminated
+        // line, so it arrives as SerialLine (not CommandOutput, which is
+        // reserved for `pio` command output).
         let mut got = None;
         let deadline = std::time::Instant::now() + Duration::from_secs(3);
         while std::time::Instant::now() < deadline {
             if let Ok(ev) = rx.try_recv() {
-                if let AppEvent::CommandOutput(l) = ev {
+                if let AppEvent::SerialLine(l) = ev {
                     got = Some(l);
                     break;
                 }
@@ -635,6 +641,31 @@ mod tests {
             std::thread::sleep(Duration::from_millis(20));
         }
         assert_eq!(got.as_deref(), Some("hello from device"));
+
+        // An unterminated line must arrive as SerialPartial, so partial device
+        // output is visible without waiting for a newline.
+        let partial_payload = b"no-newline-yet";
+        let n = unsafe {
+            libc::write(
+                master,
+                partial_payload.as_ptr() as *const libc::c_void,
+                partial_payload.len(),
+            )
+        };
+        assert_eq!(n as usize, partial_payload.len(), "master write failed");
+
+        let mut partial = None;
+        let deadline = std::time::Instant::now() + Duration::from_secs(3);
+        while std::time::Instant::now() < deadline {
+            if let Ok(ev) = rx.try_recv() {
+                if let AppEvent::SerialPartial(p) = ev {
+                    partial = Some(p);
+                    break;
+                }
+            }
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        assert_eq!(partial.as_deref(), Some("no-newline-yet"));
 
         // Monitor -> device: UI write must surface on the master side.
         assert!(session.write_line("ping"));

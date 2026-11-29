@@ -9,8 +9,18 @@ pub const TICK_INTERVAL: Duration = Duration::from_millis(50);
 
 pub enum AppEvent {
     Key(KeyEvent),
+    /// Output from a `pio` command.
     CommandOutput(String),
+    /// A complete line from the serial device.
+    SerialLine(String),
+    /// A line that is still being received (no newline yet). Rendered as the
+    /// last row so partial output appears immediately instead of waiting for
+    /// the line terminator.
+    SerialPartial(String),
     CommandFinished { success: bool },
+    /// The serial port dropped on its own (cable unplugged, board reset).
+    /// Distinct from `CommandFinished`, which only reports `pio` commands.
+    SerialClosed,
     DevicesLoaded(Vec<crate::pio::PioDevice>),
     PackagesLoaded(Vec<crate::pio::PioPackage>),
     PackagesSearched(Vec<crate::pio::PioPackage>),
@@ -75,6 +85,20 @@ impl EventHandler {
 
     pub async fn next(&mut self) -> Option<AppEvent> {
         self.rx.recv().await
+    }
+
+    /// Take the next event if one is already queued, without waiting.
+    ///
+    /// Used to drain a burst of output in one turn so a fast device does not
+    /// cost one redraw per line.
+    pub fn try_next(&mut self) -> Option<AppEvent> {
+        self.rx.try_recv().ok()
+    }
+
+    /// How many events are already queued. Lets the caller size its batch:
+    /// a deep backlog is cheaper to consume in one pass.
+    pub fn pending(&self) -> usize {
+        self.rx.len()
     }
 }
 
