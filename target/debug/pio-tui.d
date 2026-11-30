@@ -1,1 +1,0 @@
-/home/zuckdorsey/Programming/rust/platformio-tui/target/debug/pio-tui: /home/zuckdorsey/Programming/rust/platformio-tui/src/app.rs /home/zuckdorsey/Programming/rust/platformio-tui/src/event.rs /home/zuckdorsey/Programming/rust/platformio-tui/src/main.rs /home/zuckdorsey/Programming/rust/platformio-tui/src/pio.rs /home/zuckdorsey/Programming/rust/platformio-tui/src/ui.rs

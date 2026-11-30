@@ -1,526 +1,171 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1019" height="538" viewBox="0 0 1019 538" role="img" aria-label="pio-tui upload and monitor screen">
-<rect width="1019" height="538" rx="10" fill="#1e2127"/>
-<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, &quot;DejaVu Sans Mono&quot;, monospace" font-size="14" xml:space="preserve">
-<rect x="14.0" y="14.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="26.0" fill="#5c6370">╭</text>
-<rect x="22.4" y="14.0" width="75.6" height="17.0" fill="#1e2127"/>
-<text x="22.4" y="26.0" fill="#61afef" font-weight="bold"> pio-tui </text>
-<rect x="98.0" y="14.0" width="109.2" height="17.0" fill="#1e2127"/>
-<text x="98.0" y="26.0" fill="#5c6370">───────────╮╭</text>
-<rect x="207.2" y="14.0" width="159.6" height="17.0" fill="#1e2127"/>
-<text x="207.2" y="26.0" fill="#c678dd" font-weight="bold"> Upload &amp; Monitor  </text>
-<rect x="366.8" y="14.0" width="100.8" height="17.0" fill="#1e2127"/>
-<text x="366.8" y="26.0" fill="#98c379" font-weight="bold">[OK] Upload </text>
-<rect x="467.6" y="14.0" width="16.8" height="17.0" fill="#1e2127"/>
-<text x="467.6" y="26.0" fill="#5c6370" font-weight="bold">→ </text>
-<rect x="484.4" y="14.0" width="109.2" height="17.0" fill="#1e2127"/>
-<text x="484.4" y="26.0" fill="#98c379" font-weight="bold">[ON] Monitor </text>
-<rect x="593.6" y="14.0" width="411.6" height="17.0" fill="#1e2127"/>
-<text x="593.6" y="26.0" fill="#5c6370">────────────────────────────────────────────────╮</text>
-<rect x="14.0" y="31.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="43.0" fill="#5c6370">│</text>
-<rect x="22.4" y="31.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="22.4" y="43.0" fill="#abb2bf"> </text>
-<rect x="30.8" y="31.0" width="25.2" height="17.0" fill="#1e2127"/>
-<text x="30.8" y="43.0" fill="#5c6370">  1</text>
-<rect x="56.0" y="31.0" width="134.4" height="17.0" fill="#1e2127"/>
-<text x="56.0" y="43.0" fill="#abb2bf"> Project        </text>
-<rect x="190.4" y="31.0" width="16.8" height="17.0" fill="#1e2127"/>
-<text x="190.4" y="43.0" fill="#5c6370">││</text>
-<rect x="207.2" y="31.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="207.2" y="43.0" fill="#abb2bf"> </text>
-<rect x="215.6" y="31.0" width="352.8" height="17.0" fill="#1e2127"/>
-<text x="215.6" y="43.0" fill="#98c379">  Upload complete. Serial monitor is live.</text>
-<rect x="568.4" y="31.0" width="428.4" height="17.0" fill="#1e2127"/>
-<text x="568.4" y="43.0" fill="#abb2bf">                                                   </text>
-<rect x="996.8" y="31.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="996.8" y="43.0" fill="#5c6370">│</text>
-<rect x="14.0" y="48.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="60.0" fill="#5c6370">│</text>
-<rect x="22.4" y="48.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="22.4" y="60.0" fill="#abb2bf"> </text>
-<rect x="30.8" y="48.0" width="25.2" height="17.0" fill="#1e2127"/>
-<text x="30.8" y="60.0" fill="#5c6370">  2</text>
-<rect x="56.0" y="48.0" width="134.4" height="17.0" fill="#1e2127"/>
-<text x="56.0" y="60.0" fill="#abb2bf"> Output         </text>
-<rect x="190.4" y="48.0" width="663.6" height="17.0" fill="#1e2127"/>
-<text x="190.4" y="60.0" fill="#5c6370">│╰─────────────────────────────────────────────────────────────────────────────</text>
-<rect x="854.0" y="48.0" width="142.8" height="17.0" fill="#1e2127"/>
-<text x="854.0" y="60.0" fill="#5c6370" font-weight="bold"> esp32dev @ auto </text>
-<rect x="996.8" y="48.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="996.8" y="60.0" fill="#5c6370">╯</text>
-<rect x="14.0" y="65.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="77.0" fill="#5c6370">│</text>
-<rect x="22.4" y="65.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="22.4" y="77.0" fill="#abb2bf"> </text>
-<rect x="30.8" y="65.0" width="25.2" height="17.0" fill="#1e2127"/>
-<text x="30.8" y="77.0" fill="#5c6370">  3</text>
-<rect x="56.0" y="65.0" width="134.4" height="17.0" fill="#1e2127"/>
-<text x="56.0" y="77.0" fill="#abb2bf"> Libraries      </text>
-<rect x="190.4" y="65.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="190.4" y="77.0" fill="#5c6370">│</text>
-<rect x="198.8" y="65.0" width="806.4" height="17.0" fill="#1e2127"/>
-<text x="198.8" y="77.0" fill="#98c379">╭ Build / Upload Log ──────────────────────────────────────────────────────────────────────────╮</text>
-<rect x="14.0" y="82.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="94.0" fill="#5c6370">│</text>
-<rect x="22.4" y="82.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="22.4" y="94.0" fill="#abb2bf"> </text>
-<rect x="30.8" y="82.0" width="25.2" height="17.0" fill="#1e2127"/>
-<text x="30.8" y="94.0" fill="#5c6370">  4</text>
-<rect x="56.0" y="82.0" width="134.4" height="17.0" fill="#1e2127"/>
-<text x="56.0" y="94.0" fill="#abb2bf"> Devices        </text>
-<rect x="190.4" y="82.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="190.4" y="94.0" fill="#5c6370">│</text>
-<rect x="198.8" y="82.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="198.8" y="94.0" fill="#98c379">│</text>
-<rect x="207.2" y="82.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="207.2" y="94.0" fill="#abb2bf"> </text>
-<rect x="215.6" y="82.0" width="42.0" height="17.0" fill="#1e2127"/>
-<text x="215.6" y="94.0" fill="#5c6370">12 │ </text>
-<rect x="257.6" y="82.0" width="722.4" height="17.0" fill="#1e2127"/>
-<text x="257.6" y="94.0" fill="#abb2bf">Executing .pio/build/esp32dev/program                                                 </text>
-<rect x="980.0" y="82.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="980.0" y="94.0" fill="#5c6370">↑</text>
-<rect x="988.4" y="82.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="988.4" y="94.0" fill="#abb2bf"> </text>
-<rect x="996.8" y="82.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="996.8" y="94.0" fill="#98c379">│</text>
-<rect x="14.0" y="99.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="111.0" fill="#5c6370">│</text>
-<rect x="22.4" y="99.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="22.4" y="111.0" fill="#abb2bf"> </text>
-<rect x="30.8" y="99.0" width="25.2" height="17.0" fill="#1e2127"/>
-<text x="30.8" y="111.0" fill="#61afef">▸ 5</text>
-<rect x="56.0" y="99.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="56.0" y="111.0" fill="#abb2bf"> </text>
-<rect x="64.4" y="99.0" width="50.4" height="17.0" fill="#1e2127"/>
-<text x="64.4" y="111.0" fill="#dcdfe4" font-weight="bold">Serial</text>
-<rect x="114.8" y="99.0" width="75.6" height="17.0" fill="#1e2127"/>
-<text x="114.8" y="111.0" fill="#abb2bf">         </text>
-<rect x="190.4" y="99.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="190.4" y="111.0" fill="#5c6370">│</text>
-<rect x="198.8" y="99.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="198.8" y="111.0" fill="#98c379">│</text>
-<rect x="207.2" y="99.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="207.2" y="111.0" fill="#abb2bf"> </text>
-<rect x="215.6" y="99.0" width="42.0" height="17.0" fill="#1e2127"/>
-<text x="215.6" y="111.0" fill="#5c6370">13 │ </text>
-<rect x="257.6" y="99.0" width="663.6" height="17.0" fill="#1e2127"/>
-<text x="257.6" y="111.0" fill="#98c379">========================= [SUCCESS] Took 0.56 seconds =========================</text>
-<rect x="921.2" y="99.0" width="58.8" height="17.0" fill="#1e2127"/>
-<text x="921.2" y="111.0" fill="#abb2bf">       </text>
-<rect x="980.0" y="99.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="980.0" y="111.0" fill="#5c6370">│</text>
-<rect x="988.4" y="99.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="988.4" y="111.0" fill="#abb2bf"> </text>
-<rect x="996.8" y="99.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="996.8" y="111.0" fill="#98c379">│</text>
-<rect x="14.0" y="116.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="128.0" fill="#5c6370">│</text>
-<rect x="22.4" y="116.0" width="168.0" height="17.0" fill="#1e2127"/>
-<text x="22.4" y="128.0" fill="#abb2bf">                    </text>
-<rect x="190.4" y="116.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="190.4" y="128.0" fill="#5c6370">│</text>
-<rect x="198.8" y="116.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="198.8" y="128.0" fill="#98c379">│</text>
-<rect x="207.2" y="116.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="207.2" y="128.0" fill="#abb2bf"> </text>
-<rect x="215.6" y="116.0" width="42.0" height="17.0" fill="#1e2127"/>
-<text x="215.6" y="128.0" fill="#5c6370">14 │ </text>
-<rect x="257.6" y="116.0" width="722.4" height="17.0" fill="#1e2127"/>
-<text x="257.6" y="128.0" fill="#abb2bf">                                                                                      </text>
-<rect x="980.0" y="116.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="980.0" y="128.0" fill="#5c6370">│</text>
-<rect x="988.4" y="116.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="988.4" y="128.0" fill="#abb2bf"> </text>
-<rect x="996.8" y="116.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="996.8" y="128.0" fill="#98c379">│</text>
-<rect x="14.0" y="133.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="145.0" fill="#5c6370">│</text>
-<rect x="22.4" y="133.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="22.4" y="145.0" fill="#abb2bf"> </text>
-<rect x="30.8" y="133.0" width="109.2" height="17.0" fill="#1e2127"/>
-<text x="30.8" y="145.0" fill="#c678dd" font-weight="bold"> ENVIRONMENTS</text>
-<rect x="140.0" y="133.0" width="50.4" height="17.0" fill="#1e2127"/>
-<text x="140.0" y="145.0" fill="#abb2bf">      </text>
-<rect x="190.4" y="133.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="190.4" y="145.0" fill="#5c6370">│</text>
-<rect x="198.8" y="133.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="198.8" y="145.0" fill="#98c379">│</text>
-<rect x="207.2" y="133.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="207.2" y="145.0" fill="#abb2bf"> </text>
-<rect x="215.6" y="133.0" width="42.0" height="17.0" fill="#1e2127"/>
-<text x="215.6" y="145.0" fill="#5c6370">15 │ </text>
-<rect x="257.6" y="133.0" width="722.4" height="17.0" fill="#1e2127"/>
-<text x="257.6" y="145.0" fill="#abb2bf">Environment    Status    Duration                                                     </text>
-<rect x="980.0" y="133.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="980.0" y="145.0" fill="#5c6370">│</text>
-<rect x="988.4" y="133.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="988.4" y="145.0" fill="#abb2bf"> </text>
-<rect x="996.8" y="133.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="996.8" y="145.0" fill="#98c379">│</text>
-<rect x="14.0" y="150.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="162.0" fill="#5c6370">│</text>
-<rect x="22.4" y="150.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="22.4" y="162.0" fill="#abb2bf"> </text>
-<rect x="30.8" y="150.0" width="84.0" height="17.0" fill="#1e2127"/>
-<text x="30.8" y="162.0" fill="#dcdfe4" font-weight="bold">▸ esp32dev</text>
-<rect x="114.8" y="150.0" width="75.6" height="17.0" fill="#1e2127"/>
-<text x="114.8" y="162.0" fill="#abb2bf">         </text>
-<rect x="190.4" y="150.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="190.4" y="162.0" fill="#5c6370">│</text>
-<rect x="198.8" y="150.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="198.8" y="162.0" fill="#98c379">│</text>
-<rect x="207.2" y="150.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="207.2" y="162.0" fill="#abb2bf"> </text>
-<rect x="215.6" y="150.0" width="42.0" height="17.0" fill="#1e2127"/>
-<text x="215.6" y="162.0" fill="#5c6370">16 │ </text>
-<rect x="257.6" y="150.0" width="722.4" height="17.0" fill="#1e2127"/>
-<text x="257.6" y="162.0" fill="#abb2bf">-------------  --------  ------------                                                 </text>
-<rect x="980.0" y="150.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="980.0" y="162.0" fill="#5c6370">█</text>
-<rect x="988.4" y="150.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="988.4" y="162.0" fill="#abb2bf"> </text>
-<rect x="996.8" y="150.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="996.8" y="162.0" fill="#98c379">│</text>
-<rect x="14.0" y="167.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="179.0" fill="#5c6370">│</text>
-<rect x="22.4" y="167.0" width="168.0" height="17.0" fill="#1e2127"/>
-<text x="22.4" y="179.0" fill="#abb2bf">   uno              </text>
-<rect x="190.4" y="167.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="190.4" y="179.0" fill="#5c6370">│</text>
-<rect x="198.8" y="167.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="198.8" y="179.0" fill="#98c379">│</text>
-<rect x="207.2" y="167.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="207.2" y="179.0" fill="#abb2bf"> </text>
-<rect x="215.6" y="167.0" width="42.0" height="17.0" fill="#1e2127"/>
-<text x="215.6" y="179.0" fill="#5c6370">17 │ </text>
-<rect x="257.6" y="167.0" width="310.8" height="17.0" fill="#1e2127"/>
-<text x="257.6" y="179.0" fill="#98c379">esp32dev       SUCCESS   00:00:00.561</text>
-<rect x="568.4" y="167.0" width="411.6" height="17.0" fill="#1e2127"/>
-<text x="568.4" y="179.0" fill="#abb2bf">                                                 </text>
-<rect x="980.0" y="167.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="980.0" y="179.0" fill="#5c6370">█</text>
-<rect x="988.4" y="167.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="988.4" y="179.0" fill="#abb2bf"> </text>
-<rect x="996.8" y="167.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="996.8" y="179.0" fill="#98c379">│</text>
-<rect x="14.0" y="184.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="196.0" fill="#5c6370">│</text>
-<rect x="22.4" y="184.0" width="168.0" height="17.0" fill="#1e2127"/>
-<text x="22.4" y="196.0" fill="#abb2bf">                    </text>
-<rect x="190.4" y="184.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="190.4" y="196.0" fill="#5c6370">│</text>
-<rect x="198.8" y="184.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="198.8" y="196.0" fill="#98c379">│</text>
-<rect x="207.2" y="184.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="207.2" y="196.0" fill="#abb2bf"> </text>
-<rect x="215.6" y="184.0" width="42.0" height="17.0" fill="#1e2127"/>
-<text x="215.6" y="196.0" fill="#5c6370">18 │ </text>
-<rect x="257.6" y="184.0" width="722.4" height="17.0" fill="#1e2127"/>
-<text x="257.6" y="196.0" fill="#abb2bf">========================= 1 succeeded in 00:00:00.561 =========================       </text>
-<rect x="980.0" y="184.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="980.0" y="196.0" fill="#5c6370">█</text>
-<rect x="988.4" y="184.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="988.4" y="196.0" fill="#abb2bf"> </text>
-<rect x="996.8" y="184.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="996.8" y="196.0" fill="#98c379">│</text>
-<rect x="14.0" y="201.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="213.0" fill="#5c6370">│</text>
-<rect x="22.4" y="201.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="22.4" y="213.0" fill="#abb2bf"> </text>
-<rect x="30.8" y="201.0" width="42.0" height="17.0" fill="#1e2127"/>
-<text x="30.8" y="213.0" fill="#c678dd" font-weight="bold"> PORT</text>
-<rect x="72.8" y="201.0" width="67.2" height="17.0" fill="#1e2127"/>
-<text x="72.8" y="213.0" fill="#5c6370"> @115200</text>
-<rect x="140.0" y="201.0" width="50.4" height="17.0" fill="#1e2127"/>
-<text x="140.0" y="213.0" fill="#abb2bf">      </text>
-<rect x="190.4" y="201.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="190.4" y="213.0" fill="#5c6370">│</text>
-<rect x="198.8" y="201.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="198.8" y="213.0" fill="#98c379">│</text>
-<rect x="207.2" y="201.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="207.2" y="213.0" fill="#abb2bf"> </text>
-<rect x="215.6" y="201.0" width="42.0" height="17.0" fill="#1e2127"/>
-<text x="215.6" y="213.0" fill="#5c6370">19 │ </text>
-<rect x="257.6" y="201.0" width="109.2" height="17.0" fill="#1e2127"/>
-<text x="257.6" y="213.0" fill="#98c379">== SUCCESS ==</text>
-<rect x="366.8" y="201.0" width="613.2" height="17.0" fill="#1e2127"/>
-<text x="366.8" y="213.0" fill="#abb2bf">                                                                         </text>
-<rect x="980.0" y="201.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="980.0" y="213.0" fill="#5c6370">↓</text>
-<rect x="988.4" y="201.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="988.4" y="213.0" fill="#abb2bf"> </text>
-<rect x="996.8" y="201.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="996.8" y="213.0" fill="#98c379">│</text>
-<rect x="14.0" y="218.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="230.0" fill="#5c6370">│</text>
-<rect x="22.4" y="218.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="22.4" y="230.0" fill="#abb2bf"> </text>
-<rect x="30.8" y="218.0" width="50.4" height="17.0" fill="#1e2127"/>
-<text x="30.8" y="230.0" fill="#c678dd">  ini </text>
-<rect x="81.2" y="218.0" width="109.2" height="17.0" fill="#1e2127"/>
-<text x="81.2" y="230.0" fill="#abb2bf">/tmp/vserial </text>
-<rect x="190.4" y="218.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="190.4" y="230.0" fill="#5c6370">│</text>
-<rect x="198.8" y="218.0" width="806.4" height="17.0" fill="#1e2127"/>
-<text x="198.8" y="230.0" fill="#98c379">╰──────────────────────────────────────────────────────────────────────────────────────────────╯</text>
-<rect x="14.0" y="235.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="247.0" fill="#5c6370">│</text>
-<rect x="22.4" y="235.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="22.4" y="247.0" fill="#abb2bf"> </text>
-<rect x="30.8" y="235.0" width="117.6" height="17.0" fill="#1e2127"/>
-<text x="30.8" y="247.0" fill="#98c379">  ● monitoring</text>
-<rect x="148.4" y="235.0" width="42.0" height="17.0" fill="#1e2127"/>
-<text x="148.4" y="247.0" fill="#abb2bf">     </text>
-<rect x="190.4" y="235.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="190.4" y="247.0" fill="#5c6370">│</text>
-<rect x="198.8" y="235.0" width="806.4" height="17.0" fill="#1e2127"/>
-<text x="198.8" y="247.0" fill="#98c379">╭ Serial Monitor - live ───────────────────────────────────────────────────────────────────────╮</text>
-<rect x="14.0" y="252.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="264.0" fill="#5c6370">│</text>
-<rect x="22.4" y="252.0" width="168.0" height="17.0" fill="#1e2127"/>
-<text x="22.4" y="264.0" fill="#abb2bf">                    </text>
-<rect x="190.4" y="252.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="190.4" y="264.0" fill="#5c6370">│</text>
-<rect x="198.8" y="252.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="198.8" y="264.0" fill="#98c379">│</text>
-<rect x="207.2" y="252.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="207.2" y="264.0" fill="#abb2bf"> </text>
-<rect x="215.6" y="252.0" width="33.6" height="17.0" fill="#1e2127"/>
-<text x="215.6" y="264.0" fill="#5c6370">1 │ </text>
-<rect x="249.2" y="252.0" width="747.6" height="17.0" fill="#1e2127"/>
-<text x="249.2" y="264.0" fill="#abb2bf">-- Connecting to /tmp/vserial_dev @ 115200 --                                            </text>
-<rect x="996.8" y="252.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="996.8" y="264.0" fill="#98c379">│</text>
-<rect x="14.0" y="269.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="281.0" fill="#5c6370">│</text>
-<rect x="22.4" y="269.0" width="168.0" height="17.0" fill="#1e2127"/>
-<text x="22.4" y="281.0" fill="#abb2bf">                    </text>
-<rect x="190.4" y="269.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="190.4" y="281.0" fill="#5c6370">│</text>
-<rect x="198.8" y="269.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="198.8" y="281.0" fill="#98c379">│</text>
-<rect x="207.2" y="269.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="207.2" y="281.0" fill="#abb2bf"> </text>
-<rect x="215.6" y="269.0" width="33.6" height="17.0" fill="#1e2127"/>
-<text x="215.6" y="281.0" fill="#5c6370">2 │ </text>
-<rect x="249.2" y="269.0" width="747.6" height="17.0" fill="#1e2127"/>
-<text x="249.2" y="281.0" fill="#abb2bf">[   0 ms] sensor=24.0 status=OK                                                          </text>
-<rect x="996.8" y="269.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="996.8" y="281.0" fill="#98c379">│</text>
-<rect x="14.0" y="286.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="298.0" fill="#5c6370">│</text>
-<rect x="22.4" y="286.0" width="168.0" height="17.0" fill="#1e2127"/>
-<text x="22.4" y="298.0" fill="#abb2bf">                    </text>
-<rect x="190.4" y="286.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="190.4" y="298.0" fill="#5c6370">│</text>
-<rect x="198.8" y="286.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="198.8" y="298.0" fill="#98c379">│</text>
-<rect x="207.2" y="286.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="207.2" y="298.0" fill="#abb2bf"> </text>
-<rect x="215.6" y="286.0" width="33.6" height="17.0" fill="#1e2127"/>
-<text x="215.6" y="298.0" fill="#5c6370">3 │ </text>
-<rect x="249.2" y="286.0" width="747.6" height="17.0" fill="#1e2127"/>
-<text x="249.2" y="298.0" fill="#abb2bf">[ 100 ms] sensor=24.1 status=OK                                                          </text>
-<rect x="996.8" y="286.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="996.8" y="298.0" fill="#98c379">│</text>
-<rect x="14.0" y="303.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="315.0" fill="#5c6370">│</text>
-<rect x="22.4" y="303.0" width="168.0" height="17.0" fill="#1e2127"/>
-<text x="22.4" y="315.0" fill="#abb2bf">                    </text>
-<rect x="190.4" y="303.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="190.4" y="315.0" fill="#5c6370">│</text>
-<rect x="198.8" y="303.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="198.8" y="315.0" fill="#98c379">│</text>
-<rect x="207.2" y="303.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="207.2" y="315.0" fill="#abb2bf"> </text>
-<rect x="215.6" y="303.0" width="33.6" height="17.0" fill="#1e2127"/>
-<text x="215.6" y="315.0" fill="#5c6370">4 │ </text>
-<rect x="249.2" y="303.0" width="747.6" height="17.0" fill="#1e2127"/>
-<text x="249.2" y="315.0" fill="#abb2bf">[ 200 ms] sensor=24.2 status=OK                                                          </text>
-<rect x="996.8" y="303.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="996.8" y="315.0" fill="#98c379">│</text>
-<rect x="14.0" y="320.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="332.0" fill="#5c6370">│</text>
-<rect x="22.4" y="320.0" width="168.0" height="17.0" fill="#1e2127"/>
-<text x="22.4" y="332.0" fill="#abb2bf">                    </text>
-<rect x="190.4" y="320.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="190.4" y="332.0" fill="#5c6370">│</text>
-<rect x="198.8" y="320.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="198.8" y="332.0" fill="#98c379">│</text>
-<rect x="207.2" y="320.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="207.2" y="332.0" fill="#abb2bf"> </text>
-<rect x="215.6" y="320.0" width="33.6" height="17.0" fill="#1e2127"/>
-<text x="215.6" y="332.0" fill="#5c6370">5 │ </text>
-<rect x="249.2" y="320.0" width="747.6" height="17.0" fill="#1e2127"/>
-<text x="249.2" y="332.0" fill="#abb2bf">[ 300 ms] sensor=24.3 status=OK                                                          </text>
-<rect x="996.8" y="320.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="996.8" y="332.0" fill="#98c379">│</text>
-<rect x="14.0" y="337.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="349.0" fill="#5c6370">│</text>
-<rect x="22.4" y="337.0" width="168.0" height="17.0" fill="#1e2127"/>
-<text x="22.4" y="349.0" fill="#abb2bf">                    </text>
-<rect x="190.4" y="337.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="190.4" y="349.0" fill="#5c6370">│</text>
-<rect x="198.8" y="337.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="198.8" y="349.0" fill="#98c379">│</text>
-<rect x="207.2" y="337.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="207.2" y="349.0" fill="#abb2bf"> </text>
-<rect x="215.6" y="337.0" width="33.6" height="17.0" fill="#1e2127"/>
-<text x="215.6" y="349.0" fill="#5c6370">6 │ </text>
-<rect x="249.2" y="337.0" width="747.6" height="17.0" fill="#1e2127"/>
-<text x="249.2" y="349.0" fill="#abb2bf">[ 400 ms] sensor=24.4 status=OK                                                          </text>
-<rect x="996.8" y="337.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="996.8" y="349.0" fill="#98c379">│</text>
-<rect x="14.0" y="354.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="366.0" fill="#5c6370">│</text>
-<rect x="22.4" y="354.0" width="168.0" height="17.0" fill="#1e2127"/>
-<text x="22.4" y="366.0" fill="#abb2bf">                    </text>
-<rect x="190.4" y="354.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="190.4" y="366.0" fill="#5c6370">│</text>
-<rect x="198.8" y="354.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="198.8" y="366.0" fill="#98c379">│</text>
-<rect x="207.2" y="354.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="207.2" y="366.0" fill="#abb2bf"> </text>
-<rect x="215.6" y="354.0" width="33.6" height="17.0" fill="#1e2127"/>
-<text x="215.6" y="366.0" fill="#5c6370">7 │ </text>
-<rect x="249.2" y="354.0" width="747.6" height="17.0" fill="#1e2127"/>
-<text x="249.2" y="366.0" fill="#abb2bf">[ 500 ms] sensor=24.5 status=OK                                                          </text>
-<rect x="996.8" y="354.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="996.8" y="366.0" fill="#98c379">│</text>
-<rect x="14.0" y="371.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="383.0" fill="#5c6370">│</text>
-<rect x="22.4" y="371.0" width="168.0" height="17.0" fill="#1e2127"/>
-<text x="22.4" y="383.0" fill="#abb2bf">                    </text>
-<rect x="190.4" y="371.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="190.4" y="383.0" fill="#5c6370">│</text>
-<rect x="198.8" y="371.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="198.8" y="383.0" fill="#98c379">│</text>
-<rect x="207.2" y="371.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="207.2" y="383.0" fill="#abb2bf"> </text>
-<rect x="215.6" y="371.0" width="33.6" height="17.0" fill="#1e2127"/>
-<text x="215.6" y="383.0" fill="#5c6370">8 │ </text>
-<rect x="249.2" y="371.0" width="747.6" height="17.0" fill="#1e2127"/>
-<text x="249.2" y="383.0" fill="#abb2bf">[  600 ms] WARN battery low                                                              </text>
-<rect x="996.8" y="371.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="996.8" y="383.0" fill="#98c379">│</text>
-<rect x="14.0" y="388.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="400.0" fill="#5c6370">│</text>
-<rect x="22.4" y="388.0" width="168.0" height="17.0" fill="#1e2127"/>
-<text x="22.4" y="400.0" fill="#abb2bf">                    </text>
-<rect x="190.4" y="388.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="190.4" y="400.0" fill="#5c6370">│</text>
-<rect x="198.8" y="388.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="198.8" y="400.0" fill="#98c379">│</text>
-<rect x="207.2" y="388.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="207.2" y="400.0" fill="#abb2bf"> </text>
-<rect x="215.6" y="388.0" width="33.6" height="17.0" fill="#1e2127"/>
-<text x="215.6" y="400.0" fill="#5c6370">9 │ </text>
-<rect x="249.2" y="388.0" width="747.6" height="17.0" fill="#1e2127"/>
-<text x="249.2" y="400.0" fill="#abb2bf">[  700 ms] boot complete                                                                 </text>
-<rect x="996.8" y="388.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="996.8" y="400.0" fill="#98c379">│</text>
-<rect x="14.0" y="405.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="417.0" fill="#5c6370">│</text>
-<rect x="22.4" y="405.0" width="168.0" height="17.0" fill="#1e2127"/>
-<text x="22.4" y="417.0" fill="#abb2bf">                    </text>
-<rect x="190.4" y="405.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="190.4" y="417.0" fill="#5c6370">│</text>
-<rect x="198.8" y="405.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="198.8" y="417.0" fill="#98c379">│</text>
-<rect x="207.2" y="405.0" width="789.6" height="17.0" fill="#1e2127"/>
-<text x="207.2" y="417.0" fill="#abb2bf">                                                                                              </text>
-<rect x="996.8" y="405.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="996.8" y="417.0" fill="#98c379">│</text>
-<rect x="14.0" y="422.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="434.0" fill="#5c6370">│</text>
-<rect x="22.4" y="422.0" width="168.0" height="17.0" fill="#1e2127"/>
-<text x="22.4" y="434.0" fill="#abb2bf">                    </text>
-<rect x="190.4" y="422.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="190.4" y="434.0" fill="#5c6370">│</text>
-<rect x="198.8" y="422.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="198.8" y="434.0" fill="#98c379">│</text>
-<rect x="207.2" y="422.0" width="789.6" height="17.0" fill="#1e2127"/>
-<text x="207.2" y="434.0" fill="#abb2bf">                                                                                              </text>
-<rect x="996.8" y="422.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="996.8" y="434.0" fill="#98c379">│</text>
-<rect x="14.0" y="439.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="451.0" fill="#5c6370">│</text>
-<rect x="22.4" y="439.0" width="168.0" height="17.0" fill="#1e2127"/>
-<text x="22.4" y="451.0" fill="#abb2bf">                    </text>
-<rect x="190.4" y="439.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="190.4" y="451.0" fill="#5c6370">│</text>
-<rect x="198.8" y="439.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="198.8" y="451.0" fill="#98c379">│</text>
-<rect x="207.2" y="439.0" width="789.6" height="17.0" fill="#1e2127"/>
-<text x="207.2" y="451.0" fill="#abb2bf">                                                                                              </text>
-<rect x="996.8" y="439.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="996.8" y="451.0" fill="#98c379">│</text>
-<rect x="14.0" y="456.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="468.0" fill="#5c6370">│</text>
-<rect x="22.4" y="456.0" width="168.0" height="17.0" fill="#1e2127"/>
-<text x="22.4" y="468.0" fill="#abb2bf">                    </text>
-<rect x="190.4" y="456.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="190.4" y="468.0" fill="#5c6370">│</text>
-<rect x="198.8" y="456.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="198.8" y="468.0" fill="#98c379">│</text>
-<rect x="207.2" y="456.0" width="789.6" height="17.0" fill="#1e2127"/>
-<text x="207.2" y="468.0" fill="#abb2bf">                                                                                              </text>
-<rect x="996.8" y="456.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="996.8" y="468.0" fill="#98c379">│</text>
-<rect x="14.0" y="473.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="485.0" fill="#5c6370">│</text>
-<rect x="22.4" y="473.0" width="168.0" height="17.0" fill="#1e2127"/>
-<text x="22.4" y="485.0" fill="#abb2bf">                    </text>
-<rect x="190.4" y="473.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="190.4" y="485.0" fill="#5c6370">│</text>
-<rect x="198.8" y="473.0" width="806.4" height="17.0" fill="#1e2127"/>
-<text x="198.8" y="485.0" fill="#98c379">╰──────────────────────────────────────────────────────────────────────────────────────────────╯</text>
-<rect x="14.0" y="490.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="502.0" fill="#5c6370">│</text>
-<rect x="22.4" y="490.0" width="168.0" height="17.0" fill="#1e2127"/>
-<text x="22.4" y="502.0" fill="#abb2bf">                    </text>
-<rect x="190.4" y="490.0" width="8.4" height="17.0" fill="#1e2127"/>
-<text x="190.4" y="502.0" fill="#5c6370">│</text>
-<rect x="198.8" y="490.0" width="8.4" height="17.0" fill="#21252b"/>
-<text x="198.8" y="502.0" fill="#abb2bf"> </text>
-<rect x="207.2" y="490.0" width="277.2" height="17.0" fill="#21252b"/>
-<text x="207.2" y="502.0" fill="#98c379">Monitoring auto - upload complete</text>
-<rect x="484.4" y="490.0" width="520.8" height="17.0" fill="#21252b"/>
-<text x="484.4" y="502.0" fill="#abb2bf">                                                              </text>
-<rect x="14.0" y="507.0" width="184.8" height="17.0" fill="#1e2127"/>
-<text x="14.0" y="519.0" fill="#5c6370">╰────────────────────╯</text>
-<rect x="198.8" y="507.0" width="16.8" height="17.0" fill="#21252b"/>
-<text x="198.8" y="519.0" fill="#abb2bf">  </text>
-<rect x="215.6" y="507.0" width="8.4" height="17.0" fill="#61afef"/>
-<text x="215.6" y="519.0" fill="#21252b" font-weight="bold">s</text>
-<rect x="224.0" y="507.0" width="109.2" height="17.0" fill="#21252b"/>
-<text x="224.0" y="519.0" fill="#5c6370"> Stop Monitor</text>
-<rect x="333.2" y="507.0" width="8.4" height="17.0" fill="#21252b"/>
-<text x="333.2" y="519.0" fill="#abb2bf"> </text>
-<rect x="341.6" y="507.0" width="25.2" height="17.0" fill="#61afef"/>
-<text x="341.6" y="519.0" fill="#21252b" font-weight="bold">Esc</text>
-<rect x="366.8" y="507.0" width="50.4" height="17.0" fill="#21252b"/>
-<text x="366.8" y="519.0" fill="#5c6370"> Abort</text>
-<rect x="417.2" y="507.0" width="8.4" height="17.0" fill="#21252b"/>
-<text x="417.2" y="519.0" fill="#abb2bf"> </text>
-<rect x="425.6" y="507.0" width="8.4" height="17.0" fill="#61afef"/>
-<text x="425.6" y="519.0" fill="#21252b" font-weight="bold">b</text>
-<rect x="434.0" y="507.0" width="67.2" height="17.0" fill="#21252b"/>
-<text x="434.0" y="519.0" fill="#5c6370"> Rebuild</text>
-<rect x="501.2" y="507.0" width="8.4" height="17.0" fill="#21252b"/>
-<text x="501.2" y="519.0" fill="#abb2bf"> </text>
-<rect x="509.6" y="507.0" width="8.4" height="17.0" fill="#61afef"/>
-<text x="509.6" y="519.0" fill="#21252b" font-weight="bold">U</text>
-<rect x="518.0" y="507.0" width="67.2" height="17.0" fill="#21252b"/>
-<text x="518.0" y="519.0" fill="#5c6370"> Reflash</text>
-<rect x="585.2" y="507.0" width="8.4" height="17.0" fill="#21252b"/>
-<text x="585.2" y="519.0" fill="#abb2bf"> </text>
-<rect x="593.6" y="507.0" width="8.4" height="17.0" fill="#61afef"/>
-<text x="593.6" y="519.0" fill="#21252b" font-weight="bold">q</text>
-<rect x="602.0" y="507.0" width="42.0" height="17.0" fill="#21252b"/>
-<text x="602.0" y="519.0" fill="#5c6370"> Quit</text>
-<rect x="644.0" y="507.0" width="361.2" height="17.0" fill="#21252b"/>
-<text x="644.0" y="519.0" fill="#abb2bf">                                           </text>
+<svg xmlns="http://www.w3.org/2000/svg" width="924" height="510" viewBox="0 0 924 510" role="img">
+<rect width="924" height="510" fill="#0c0d0e"/>
+<g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, DejaVu Sans Mono, monospace" font-size="14" xml:space="preserve">
+<text x="0.0" y="13.0" fill="#24282c">╭</text>
+<text x="8.4" y="13.0" fill="#10b981" font-weight="bold"> pio-tui </text>
+<text x="84.0" y="13.0" fill="#24282c">───────────╮</text>
+<text x="184.8" y="13.0" fill="#6e7681">╭</text>
+<text x="193.2" y="13.0" fill="#10b981" font-weight="bold"> ✓ Build (teensy) </text>
+<text x="344.4" y="13.0" fill="#6e7681">────────────────────────────────────────────────────────────────────╮</text>
+<text x="0.0" y="47.0" fill="#24282c">│</text>
+<text x="8.4" y="47.0" fill="#e6edf3"> </text>
+<text x="16.8" y="47.0" fill="#10b981">  </text>
+<text x="33.6" y="47.0" fill="#6e7681">1 Project</text>
+<text x="109.2" y="47.0" fill="#e6edf3">        </text>
+<text x="176.4" y="47.0" fill="#24282c">│</text>
+<text x="184.8" y="47.0" fill="#6e7681">│</text>
+<text x="193.2" y="47.0" fill="#e6edf3"> </text>
+<text x="201.6" y="47.0" fill="#6e7681">1  </text>
+<text x="226.8" y="47.0" fill="#10b981">── Build (teensy) ──</text>
+<text x="394.8" y="47.0" fill="#6e7681">│</text>
+<text x="403.2" y="47.0" fill="#e6edf3">                                                             </text>
+<text x="915.6" y="47.0" fill="#6e7681">│</text>
+<text x="0.0" y="81.0" fill="#24282c">│</text>
+<text x="8.4" y="81.0" fill="#e6edf3"> </text>
+<text x="16.8" y="81.0" fill="#10b981">▸ </text>
+<text x="33.6" y="81.0" fill="#f0f6fc" font-weight="bold">2 Output</text>
+<text x="100.8" y="81.0" fill="#e6edf3">         </text>
+<text x="176.4" y="81.0" fill="#24282c">│</text>
+<text x="184.8" y="81.0" fill="#6e7681">│</text>
+<text x="193.2" y="81.0" fill="#e6edf3"> </text>
+<text x="201.6" y="81.0" fill="#6e7681">2  </text>
+<text x="226.8" y="81.0" fill="#10b981">Processing teensy41 (platform: teensy)</text>
+<text x="546.0" y="81.0" fill="#6e7681">│</text>
+<text x="554.4" y="81.0" fill="#e6edf3">                                           </text>
+<text x="915.6" y="81.0" fill="#6e7681">│</text>
+<text x="0.0" y="115.0" fill="#24282c">│</text>
+<text x="8.4" y="115.0" fill="#e6edf3"> </text>
+<text x="16.8" y="115.0" fill="#10b981">  </text>
+<text x="33.6" y="115.0" fill="#6e7681">5 Serial</text>
+<text x="100.8" y="115.0" fill="#e6edf3">         </text>
+<text x="176.4" y="115.0" fill="#24282c">│</text>
+<text x="184.8" y="115.0" fill="#6e7681">│</text>
+<text x="193.2" y="115.0" fill="#e6edf3"> </text>
+<text x="201.6" y="115.0" fill="#6e7681">5  </text>
+<text x="226.8" y="115.0" fill="#10b981">== SUCCESS ==</text>
+<text x="336.0" y="115.0" fill="#6e7681">│</text>
+<text x="344.4" y="115.0" fill="#e6edf3">                                                                    </text>
+<text x="915.6" y="115.0" fill="#6e7681">│</text>
+<text x="0.0" y="149.0" fill="#24282c">│</text>
+<text x="8.4" y="149.0" fill="#e6edf3"> </text>
+<text x="16.8" y="149.0" fill="#10b981">  </text>
+<text x="33.6" y="149.0" fill="#6e7681">4 Devices</text>
+<text x="109.2" y="149.0" fill="#e6edf3">        </text>
+<text x="176.4" y="149.0" fill="#24282c">│</text>
+<text x="184.8" y="149.0" fill="#6e7681">│</text>
+<text x="193.2" y="149.0" fill="#e6edf3"> </text>
+<text x="201.6" y="149.0" fill="#6e7681">4  </text>
+<text x="226.8" y="149.0" fill="#10b981">SUCCESS building</text>
+<text x="361.2" y="149.0" fill="#6e7681">│</text>
+<text x="369.6" y="149.0" fill="#e6edf3">                                                                 </text>
+<text x="915.6" y="149.0" fill="#6e7681">│</text>
+<text x="0.0" y="183.0" fill="#24282c">│</text>
+<text x="8.4" y="183.0" fill="#e6edf3"> </text>
+<text x="16.8" y="183.0" fill="#10b981">  </text>
+<text x="33.6" y="183.0" fill="#6e7681">5 Serial</text>
+<text x="100.8" y="183.0" fill="#e6edf3">         </text>
+<text x="176.4" y="183.0" fill="#24282c">│</text>
+<text x="184.8" y="183.0" fill="#6e7681">│</text>
+<text x="193.2" y="183.0" fill="#e6edf3"> </text>
+<text x="201.6" y="183.0" fill="#6e7681">  │ │</text>
+<text x="243.6" y="183.0" fill="#e6edf3">                                                                                </text>
+<text x="915.6" y="183.0" fill="#6e7681">│</text>
+<text x="0.0" y="217.0" fill="#24282c">│</text>
+<text x="8.4" y="217.0" fill="#e6edf3">                    </text>
+<text x="176.4" y="217.0" fill="#24282c">│</text>
+<text x="184.8" y="217.0" fill="#6e7681">│</text>
+<text x="193.2" y="217.0" fill="#e6edf3"> </text>
+<text x="201.6" y="217.0" fill="#6e7681">  │ │</text>
+<text x="243.6" y="217.0" fill="#e6edf3">                                                                                </text>
+<text x="915.6" y="217.0" fill="#6e7681">│</text>
+<text x="0.0" y="251.0" fill="#24282c">│</text>
+<text x="8.4" y="251.0" fill="#e6edf3"> </text>
+<text x="16.8" y="251.0" fill="#6e7681">Environments</text>
+<text x="117.6" y="251.0" fill="#e6edf3">       </text>
+<text x="176.4" y="251.0" fill="#24282c">│</text>
+<text x="184.8" y="251.0" fill="#6e7681">│</text>
+<text x="193.2" y="251.0" fill="#e6edf3"> </text>
+<text x="201.6" y="251.0" fill="#6e7681">  │ │</text>
+<text x="243.6" y="251.0" fill="#e6edf3">                                                                                </text>
+<text x="915.6" y="251.0" fill="#6e7681">│</text>
+<text x="0.0" y="268.0" fill="#24282c">│</text>
+<text x="8.4" y="268.0" fill="#e6edf3"> </text>
+<text x="16.8" y="268.0" fill="#6e7681">● idle</text>
+<text x="67.2" y="268.0" fill="#e6edf3">             </text>
+<text x="176.4" y="268.0" fill="#24282c">│</text>
+<text x="184.8" y="268.0" fill="#6e7681">│</text>
+<text x="193.2" y="268.0" fill="#e6edf3"> </text>
+<text x="201.6" y="268.0" fill="#6e7681">  │ │</text>
+<text x="243.6" y="268.0" fill="#e6edf3">                                                                                </text>
+<text x="915.6" y="268.0" fill="#6e7681">│</text>
+<text x="0.0" y="285.0" fill="#24282c">│</text>
+<text x="8.4" y="285.0" fill="#e6edf3"> </text>
+<text x="16.8" y="285.0" fill="#f0f6fc" font-weight="bold">▸ teensy</text>
+<text x="84.0" y="285.0" fill="#e6edf3">           </text>
+<text x="176.4" y="285.0" fill="#24282c">│</text>
+<text x="184.8" y="285.0" fill="#6e7681">│</text>
+<text x="193.2" y="285.0" fill="#e6edf3"> </text>
+<text x="201.6" y="285.0" fill="#6e7681">  │ │</text>
+<text x="243.6" y="285.0" fill="#e6edf3">                                                                                </text>
+<text x="915.6" y="285.0" fill="#6e7681">│</text>
+<text x="0.0" y="319.0" fill="#24282c">│</text>
+<text x="8.4" y="319.0" fill="#e6edf3">                    </text>
+<text x="176.4" y="319.0" fill="#24282c">│</text>
+<text x="184.8" y="319.0" fill="#6e7681">│</text>
+<text x="193.2" y="319.0" fill="#e6edf3"> </text>
+<text x="201.6" y="319.0" fill="#6e7681">  │ │</text>
+<text x="243.6" y="319.0" fill="#e6edf3">                                                                                </text>
+<text x="915.6" y="319.0" fill="#6e7681">│</text>
+<text x="0.0" y="353.0" fill="#24282c">│</text>
+<text x="8.4" y="353.0" fill="#e6edf3"> </text>
+<text x="16.8" y="353.0" fill="#6e7681">Port</text>
+<text x="50.4" y="353.0" fill="#e6edf3">               </text>
+<text x="176.4" y="353.0" fill="#24282c">│</text>
+<text x="184.8" y="353.0" fill="#6e7681">│</text>
+<text x="193.2" y="353.0" fill="#e6edf3"> </text>
+<text x="201.6" y="353.0" fill="#6e7681">  │ │</text>
+<text x="243.6" y="353.0" fill="#e6edf3">                                                                                </text>
+<text x="915.6" y="353.0" fill="#6e7681">│</text>
+<text x="0.0" y="387.0" fill="#24282c">│</text>
+<text x="8.4" y="387.0" fill="#e6edf3">   /dev/pts/21      </text>
+<text x="176.4" y="387.0" fill="#24282c">│</text>
+<text x="184.8" y="387.0" fill="#6e7681">│</text>
+<text x="193.2" y="387.0" fill="#e6edf3"> </text>
+<text x="201.6" y="387.0" fill="#6e7681">  │ │</text>
+<text x="243.6" y="387.0" fill="#e6edf3">                                                                                </text>
+<text x="915.6" y="387.0" fill="#6e7681">│</text>
+<text x="0.0" y="421.0" fill="#24282c">│</text>
+<text x="8.4" y="421.0" fill="#e6edf3">                    </text>
+<text x="176.4" y="421.0" fill="#24282c">│</text>
+<text x="184.8" y="421.0" fill="#6e7681">│</text>
+<text x="193.2" y="421.0" fill="#e6edf3"> </text>
+<text x="201.6" y="421.0" fill="#6e7681">  │ │</text>
+<text x="243.6" y="421.0" fill="#e6edf3">                                                                                </text>
+<text x="915.6" y="421.0" fill="#6e7681">│</text>
+<text x="0.0" y="455.0" fill="#24282c">│</text>
+<text x="8.4" y="455.0" fill="#e6edf3"> </text>
+<text x="16.8" y="455.0" fill="#f59e0b">● </text>
+<text x="33.6" y="455.0" fill="#6e7681">busy</text>
+<text x="67.2" y="455.0" fill="#e6edf3">             </text>
+<text x="176.4" y="455.0" fill="#24282c">│</text>
+<text x="184.8" y="455.0" fill="#6e7681">│</text>
+<text x="193.2" y="455.0" fill="#e6edf3"> </text>
+<text x="201.6" y="455.0" fill="#6e7681">  │ │</text>
+<text x="243.6" y="455.0" fill="#e6edf3">                                                                                </text>
+<text x="915.6" y="455.0" fill="#6e7681">│</text>
+<text x="0.0" y="489.0" fill="#24282c">│</text>
+<text x="8.4" y="489.0" fill="#e6edf3">                    </text>
+<text x="176.4" y="489.0" fill="#24282c">│</text>
+<text x="184.8" y="489.0" fill="#6e7681">│</text>
+<text x="193.2" y="489.0" fill="#e6edf3"> </text>
+<text x="201.6" y="489.0" fill="#6e7681">  │ │</text>
+<text x="243.6" y="489.0" fill="#e6edf3">                                                                                </text>
+<text x="915.6" y="489.0" fill="#6e7681">│</text>
+<text x="0.0" y="506.0" fill="#24282c">│</text>
+<text x="8.4" y="506.0" fill="#e6edf3">                    </text>
+<text x="176.4" y="506.0" fill="#24282c">│</text>
+<rect x="184.8" y="493.0" width="25.2" height="17" fill="#141618"/>
+<text x="184.8" y="506.0" fill="#10b981"> ✓ </text>
+<rect x="210.0" y="493.0" width="714.0" height="17" fill="#141618"/>
+<text x="210.0" y="506.0" fill="#e6edf3">OK Build (teensy)                                                                    </text>
 </g></svg>
